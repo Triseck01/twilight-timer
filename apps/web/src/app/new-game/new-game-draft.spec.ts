@@ -25,7 +25,7 @@ describe('Entwurf „Neues Spiel“', () => {
     const d = emptyDraft();
     expect(d.players).toHaveLength(3);
     expect(d.players.every((p) => p.name === '' && p.color === null && p.factionId === null)).toBe(true);
-    expect(d.variants).toEqual({ pok: true, thundersEdge: false, discordantStars: false, tradeGoods: true });
+    expect(d.variants).toEqual({ pok: true, thundersEdge: false, discordantStars: false, monuments: false, tradeGoods: true });
   });
 
   it('höchstens 8 Spieler mit PoK, 6 ohne; mindestens 3', () => {

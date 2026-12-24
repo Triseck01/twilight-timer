@@ -22,7 +22,7 @@ const blank = (key: number): DraftPlayer => ({ key, name: '', color: null, facti
 
 export function emptyDraft(): Draft {
   return {
-    variants: { pok: true, thundersEdge: false, discordantStars: false, tradeGoods: true },
+    variants: { pok: true, thundersEdge: false, discordantStars: false, monuments: false, tradeGoods: true },
     players: [blank(1), blank(2), blank(3)],
     nextKey: 4,
   };

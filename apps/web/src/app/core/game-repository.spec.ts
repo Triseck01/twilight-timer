@@ -4,7 +4,7 @@ import { memoryStorage } from './memory-storage';
 import { GAME_STORAGE, GameRepository } from './game-repository';
 
 const SETUP: GameSetup = {
-  variants: { pok: true, thundersEdge: false, discordantStars: false, tradeGoods: true },
+  variants: { pok: true, thundersEdge: false, discordantStars: false, monuments: false, tradeGoods: true },
   players: [
     { id: 'p1', name: 'Anna', color: 'red', factionId: 'sol' },
     { id: 'p2', name: 'Ben', color: 'black', factionId: 'naalu' },

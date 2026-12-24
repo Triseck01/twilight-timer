@@ -83,7 +83,12 @@ function checkState(s: unknown): asserts s is GameState {
   check(isObj(s) && s['schemaVersion'] === 1, 'Zustand: Version');
   check(parseConfig(s['config']) !== null, 'Konfiguration');
   const v = s['variants'];
-  check(isObj(v) && exactKeys(v, ['pok', 'thundersEdge', 'discordantStars', 'tradeGoods']) && Object.values(v).every(bool), 'Varianten');
+  const variantKeys = ['pok', 'thundersEdge', 'discordantStars', 'tradeGoods'];
+  // „monuments“ kam mit M7-V hinzu; ältere Spielstände haben das Feld nicht (migrate setzt es auf false).
+  check(
+    isObj(v) && (exactKeys(v, variantKeys) || exactKeys(v, [...variantKeys, 'monuments'])) && Object.values(v).every(bool),
+    'Varianten',
+  );
 
   const players = s['players'];
   check(Array.isArray(players) && players.length >= 3 && players.length <= 8, 'Spieler');
@@ -230,7 +235,8 @@ function migrate(game: SavedGame): SavedGame {
       ...r,
       players: Object.fromEntries(Object.entries(r.players).map(([id, p]) => [id, { ...p, thinkMs: p.thinkMs ?? 0 }])),
     }));
-    return { event: e.event, state: { ...e.state, config: parseConfig(e.state.config)!, stats: { ...e.state.stats, rounds } } };
+    const variants = { ...e.state.variants, monuments: e.state.variants.monuments ?? false };
+    return { event: e.event, state: { ...e.state, variants, config: parseConfig(e.state.config)!, stats: { ...e.state.stats, rounds } } };
   });
   return { ...game, history: { ...game.history, entries } };
 }

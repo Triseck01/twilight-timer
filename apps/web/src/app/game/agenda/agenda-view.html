@@ -45,6 +45,7 @@
         <div class="question" [style.--player-color]="colorHex(w.asking.color)" [style.--player-edge]="colorEdge(w.asking.color)">
           <p data-testid="window-question">{{ t('agenda.windowQuestion', { name: w.asking.name }) }}</p>
           <div class="answers">
+            <app-bank-line [playerId]="w.asking.id" />
             <button type="button" class="small" [disabled]="!!game()?.pause" (click)="noneMore()">{{ t('agenda.noneMore') }}</button>
             <button type="button" [disabled]="!!game()?.pause" (click)="answer(false)">{{ t('common.no') }}</button>
             <button type="button" class="primary" [disabled]="!!game()?.pause" (click)="answer(true)">{{ t('agenda.played') }}</button>
@@ -96,6 +97,7 @@
             </div>
           </div>
         </div>
+        <app-bank-line [playerId]="v.voter.id" />
       </section>
       <div class="vote-foot">
       <ol class="queue" [attr.aria-label]="t('agenda.order')">

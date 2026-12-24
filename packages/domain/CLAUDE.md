@@ -21,7 +21,7 @@
 | `clock.ts` | Uhr aus Zeitstempeln (`baseMs` + `runningSince`) | types |
 | `time.ts` | `settleTurn` (Formel §4.1), `liveBank` | types |
 | `game.ts` | Zustandsmaschine: `createGame`, `applyEvent` (→ `recordEvent`), `clockView` | alle obigen, stats |
-| `history.ts` | Undo/Redo: `dispatch`, `undo`, `redo` | game, clock |
+| `history.ts` | Undo/Redo: `dispatch`, `undo`, `redo`; `skipTime` (Uhr überspringt Zeit, „Eingriffe“ offen – ADR 0008) | game, clock |
 | `stats.ts` | Statistik fortschreiben (`recordEvent`), `interimStats`, `finalStats` | clock, time |
 | `factions.ts` | 64 Völker (EN / DE, Erweiterung), `availableFactions`, `NAALU_ID` – Belege: docs/planning/06, 07 | – |
 | `colors.ts` | 8 Spielerfarben (Entscheidung des Nutzers) | – |

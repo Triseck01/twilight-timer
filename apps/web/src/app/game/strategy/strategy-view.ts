@@ -4,13 +4,14 @@ import { FactionBadge } from '../../core/faction-badge';
 import { I18n } from '../../core/i18n/i18n';
 import { colorEdge, colorHex } from '../../core/player-color';
 import { Ticker } from '../../core/ticker';
+import { BankLine } from '../bank-line';
 import { Countdown } from '../countdown';
 import { GameSession } from '../game-session';
 
 /** Strategiephase (M3): wer wählt, Restzeit, 8 Karten. Antippen einer freien Karte wählt sie sofort. */
 @Component({
   selector: 'app-strategy-view',
-  imports: [Countdown, FactionBadge],
+  imports: [Countdown, FactionBadge, BankLine],
   templateUrl: './strategy-view.html',
   styleUrl: './strategy-view.scss',
 })

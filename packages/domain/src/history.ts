@@ -43,6 +43,14 @@ export function redo(history: History, atMs: number): Result<History> {
 }
 
 /**
+ * Überspringt die Zeit zwischen `fromMs` und `toMs` (M7-V: „Eingriffe“ war offen): Die Uhr des aktuellen Schritts
+ * steht auf ihrem Stand bei `fromMs` und läuft ab `toMs` weiter. Kein Undo-Schritt, keine Pause.
+ */
+export function skipTime(history: History, fromMs: number, toMs: number): History {
+  return moveTo(history, history.cursor, fromMs, toMs);
+}
+
+/**
  * Setzt den Cursor auf `index`. Die Uhr des Zielzustands wird auf ihren Stand bei `fromMs` eingefroren
  * und läuft ab `toMs` weiter (bzw. bleibt angehalten, wenn gerade pausiert ist).
  */

@@ -1,17 +1,18 @@
 import { Component, computed, inject } from '@angular/core';
-import { askedTimer, cardLabel, clockView, factionLabel, formatDuration, initiativeOrder, secondaryStatus } from '@twilight-timer/domain';
+import { askedTimer, cardLabel, clockView, factionLabel, initiativeOrder, secondaryStatus } from '@twilight-timer/domain';
 import { FactionBadge } from '../../core/faction-badge';
 import { I18n } from '../../core/i18n/i18n';
 import { colorEdge, colorHex } from '../../core/player-color';
 import { Ticker } from '../../core/ticker';
 import { AskedClock } from '../asked-clock';
+import { BankLine } from '../bank-line';
 import { Countdown } from '../countdown';
 import { GameSession } from '../game-session';
 
 /** Aktionsphase (M4, Konzept §5.2/§5.3): Initiative-Leiste, aktiver Spieler bzw. Sekundärphase. */
 @Component({
   selector: 'app-action-view',
-  imports: [AskedClock, Countdown, FactionBadge],
+  imports: [AskedClock, BankLine, Countdown, FactionBadge],
   templateUrl: './action-view.html',
   styleUrl: './action-view.scss',
 })
@@ -68,7 +69,6 @@ export class ActionView {
       remainingMs: view.remainingMs,
       bankMs: view.bankMs,
       turnOver: view.remainingMs < 0,
-      bankText: this.t('action.bankValue', { time: formatDuration(Math.round(player.bankMs / 1000)) }),
       next: this.player(nextId),
     };
   });

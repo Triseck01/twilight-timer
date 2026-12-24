@@ -1,5 +1,5 @@
 import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PLAYER_COLORS, availableFactions, colorLabel, factionLabel, type PresetId, type Variants } from '@twilight-timer/domain';
 import { I18n } from '../core/i18n/i18n';
 import type { MessageKey } from '../core/i18n/messages';
@@ -8,7 +8,8 @@ import { GameSession } from '../game/game-session';
 import { SettingsStore } from '../settings/settings-store';
 import { FactionBadge } from '../core/faction-badge';
 import { FactionPicker } from './faction-picker';
-import { addPlayer, emptyDraft, maxPlayers, movePlayer, removePlayer, setPlayer, setVariant, step2Problems, toSetup } from './new-game-draft';
+import { NewGameDraftStore } from './new-game-draft-store';
+import { addPlayer, maxPlayers, movePlayer, removePlayer, setPlayer, setVariant, step2Problems, toSetup } from './new-game-draft';
 
 /** Neues Spiel in drei Schritten (M2: N1–N4). */
 @Component({
@@ -27,8 +28,9 @@ export class NewGamePage {
   /** Knopf, der die Völkerauswahl geöffnet hat – bekommt danach den Fokus zurück. */
   private opener: HTMLElement | null = null;
 
-  protected readonly step = signal<1 | 2 | 3>(1);
-  protected readonly draft = signal(emptyDraft());
+  private readonly store = inject(NewGameDraftStore);
+  protected readonly step = this.store.step;
+  protected readonly draft = this.store.draft;
   /** Schlüssel des Spielers, für den gerade das Volk gewählt wird. */
   protected readonly picking = signal<number | null>(null);
   protected readonly startError = signal<string | null>(null);
@@ -48,6 +50,7 @@ export class NewGamePage {
     { key: 'pok', label: 'Prophecy of Kings' },
     { key: 'thundersEdge', label: "Thunder's Edge" },
     { key: 'discordantStars', label: 'Discordant Stars' },
+    { key: 'monuments', label: 'Monuments+' },
   ];
 
   protected readonly max = computed(() => maxPlayers(this.draft()));
@@ -58,13 +61,18 @@ export class NewGamePage {
   protected readonly pickingPlayer = computed(() => this.draft().players.find((p) => p.key === this.picking()) ?? null);
   protected readonly expansionsText = computed(() => {
     const v = this.draft().variants;
-    return [this.t('newGame.baseGame'), v.pok && 'Prophecy of Kings', v.thundersEdge && "Thunder's Edge", v.discordantStars && 'Discordant Stars']
+    return [this.t('newGame.baseGame'), v.pok && 'Prophecy of Kings', v.thundersEdge && "Thunder's Edge", v.discordantStars && 'Discordant Stars', v.monuments && 'Monuments+']
       .filter(Boolean)
       .join(', ');
   });
 
   protected readonly colorHex = colorHex;
   protected readonly colorEdge = colorEdge;
+
+  constructor() {
+    // Rückweg aus den Einstellungen (M7-V R2) behält die Eingaben; sonst beginnt „Neues Spiel“ frisch.
+    if (!inject(ActivatedRoute).snapshot.queryParamMap.has('fortsetzen')) this.store.reset();
+  }
 
   protected openPicker(key: number, opener: HTMLElement): void {
     this.opener = opener;
@@ -107,6 +115,7 @@ export class NewGamePage {
       this.startError.set(this.t('newGame.startError'));
       return;
     }
+    this.store.reset();
     void this.router.navigateByUrl('/spiel');
   }
 }

@@ -43,6 +43,8 @@ export interface Variants {
   readonly thundersEdge: boolean;
   /** Fan-Erweiterung Discordant Stars (nur Völker). */
   readonly discordantStars: boolean;
+  /** Fan-Erweiterung Monuments+ (M7-V): nur vermerkt, ändert den Ablauf nicht. */
+  readonly monuments: boolean;
   /** Handelswaren auf nicht gewählten Karten zählen. */
   readonly tradeGoods: boolean;
 }

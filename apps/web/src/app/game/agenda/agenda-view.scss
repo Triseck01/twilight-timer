@@ -280,3 +280,13 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Bank des Gefragten bzw. Abstimmenden unten links (M7-V B1). */
+.answers app-bank-line {
+  flex: none;
+  align-self: center;
+}
+
+.voter app-bank-line {
+  align-self: flex-start;
+}

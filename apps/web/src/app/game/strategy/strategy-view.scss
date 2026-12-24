@@ -163,3 +163,8 @@
   min-height: 4rem;
   font-size: 1.25rem;
 }
+
+/* Bank des Wählenden unten links (M7-V B1). */
+.picker app-bank-line {
+  align-self: flex-start;
+}

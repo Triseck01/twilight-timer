@@ -1,5 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { clockView } from '@twilight-timer/domain';
 import { Ticker } from '../core/ticker';
 import { GameControls } from './game-controls';
 import { fakeClock, gameProviders, startGame } from './game-test-helpers';
@@ -78,5 +79,32 @@ describe('GameControls: Pause, Undo, Redo (S4, S5)', () => {
     await fixture.whenStable();
     expect(el.querySelector('[data-testid="pause-overlay"]')).toBeNull();
     expect(session.game()!.pausedTotalMs).toBe(65_000);
+  });
+});
+
+describe('GameControls: „Eingriffe“ hält die Uhren an (M7-V E1)', () => {
+  it('Öffnen friert ein, Schließen lässt weiterlaufen – ohne Pause-Fenster', async () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), ...gameProviders()] });
+    const session = startGame();
+    const fixture = TestBed.createComponent(GameControls);
+    const el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    const ticker = TestBed.inject(Ticker);
+
+    fakeClock.now = 10_000;
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Eingriffe')!.click();
+    await fixture.whenStable();
+    fakeClock.now = 70_000;
+    ticker.refresh();
+    expect(ticker.now()).toBe(10_000);
+    expect(el.querySelector('[data-testid="pause-overlay"]')).toBeNull();
+
+    el.querySelector('app-interventions-dialog')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(el.querySelector('app-interventions-dialog')).toBeNull();
+    fakeClock.now = 75_000;
+    ticker.refresh();
+    expect(clockView(session.game()!, ticker.now())).toMatchObject({ elapsedMs: 15_000 });
   });
 });

@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CONFIG_LIMITS, adjustConfig, formatDuration, presetConfig, updateConfig, type Lang, type PresetId } from '@twilight-timer/domain';
 import { I18n } from '../core/i18n/i18n';
 import type { MessageKey } from '../core/i18n/messages';
@@ -28,6 +28,8 @@ export class SettingsPage {
   private readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   protected readonly lang = this.i18n.lang;
+  /** Aus „Neues Spiel“ geöffnet → Rückweg dorthin mit allen Eingaben (M7-V R1). */
+  protected readonly fromNewGame = inject(ActivatedRoute).snapshot.queryParamMap.get('von') === 'neues-spiel';
   protected readonly languages = LANGUAGES;
   protected readonly config = this.store.config;
   protected readonly presets = PRESETS;

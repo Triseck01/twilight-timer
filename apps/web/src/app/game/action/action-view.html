@@ -57,7 +57,7 @@
       }
     </div>
     <div class="foot">
-      <span class="bank" data-testid="bank">{{ tu.bankText }}</span>
+      <app-bank-line [playerId]="tu.player.id" />
       <progress [max]="tu.turnMs" [value]="tu.turnOver ? 0 : tu.remainingMs" [attr.aria-label]="t('action.turnTime')"></progress>
     </div>
   </section>
@@ -122,6 +122,7 @@
     <div class="question" [style.--player-color]="colorHex(se.asking.color)" [style.--player-edge]="colorEdge(se.asking.color)">
       <p data-testid="secondary-question">{{ t('secondary.question', { name: se.asking.name }) }}</p>
       <div class="answers">
+        <app-bank-line [playerId]="se.asking.id" />
         <button type="button" class="rest" [disabled]="!!game()?.pause" (click)="restNo()">{{ t('secondary.restNo') }}</button>
         <button type="button" class="no" [disabled]="!!game()?.pause" (click)="answer(false)">{{ t('secondary.no') }}</button>
         <button type="button" class="primary" [disabled]="!!game()?.pause" (click)="answer(true)">{{ t('secondary.yes') }}</button>

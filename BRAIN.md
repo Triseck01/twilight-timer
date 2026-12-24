@@ -91,6 +91,13 @@
 - Browser-Tests setzen per `withoutAnnouncement` (Init-Skript) Einstellungen mit Ankündigung 0 – sonst verdeckt die 8-s-Ankündigung jeden Klick. Der Ablauf mit Ankündigung hat einen eigenen Test (`e2e/announce.e2e.ts`).
 - Layout-Test prüft zusätzlich, dass nichts über die Hauptspalte hinausragt (fand den Ziffernblock neben der 16-rem-Uhr).
 
+## Verbesserungen nach dem Testspiel (M7-V)
+- „Eingriffe“ hält die Uhren per `GameSession.hold/release` an (eingefrorene Zeit + Domain `skipTime`), nicht per Pause → ADR 0008.
+- Neue Variante im Spielstand (`variants.monuments`): Prüfer akzeptiert alte Schlüsselmenge **oder** neue, `migrate` ergänzt `false`. Muster für künftige Felder in `variants`.
+- Rückweg Einstellungen → Neues Spiel per Query (`?von=neues-spiel` → `?fortsetzen=1`); Eingaben im `NewGameDraftStore` (nur Arbeitsspeicher), ohne `fortsetzen` frisch.
+- Bank-Zeile in den Frage-Flächen (Sekundär, Agenda-Fenster) **in der Knopfzeile** links – eine eigene Zeile darunter ließ die Sekundärphase auf dem iPad quer 30 px scrollen (Layout-Test fand es).
+- Thunder's Edge / Monuments+: Recherche und offene Punkte in `docs/planning/08-thunders-edge-monuments.md`. Regelheft-PDFs mit `pdftotext` (poppler, per Homebrew) lesbar; Scribd liefert keinen Text aus.
+
 ## Veröffentlichung
 - GitHub Pages brach am 2026-11-06 mehrfach mit „Deployment cancelled“ ab (Statusseite grün); Neustart nur des Deploy-Jobs half nicht sofort. Vor jedem Neustart doppelte Pages-Artefakte des Laufs löschen. CI ist per „Run workflow“ (workflow_dispatch) manuell startbar.
 - macOS hat kein `timeout`-Kommando → Überwachen per Schleife mit `sleep`.

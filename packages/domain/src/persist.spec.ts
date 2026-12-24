@@ -206,3 +206,17 @@ describe('parseSavedGame: jeder Schrittart gültig und mit Fehler (Abdeckung des
     expect(parseSavedGame(data).ok).toBe(false);
   });
 });
+
+describe('parseSavedGame: Monuments+ (M7-V X1, X2)', () => {
+  it('alter Spielstand ohne „monuments“ lädt weiter, Schalter gilt als aus (X2)', () => {
+    const r = parseSavedGame(patched([...S, 'variants', 'monuments'], undefined));
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.value.history.entries[0]!.state.variants.monuments).toBe(false);
+  });
+
+  it('„monuments: true“ bleibt erhalten; kein Wahrheitswert → abgelehnt (X1)', () => {
+    const on = parseSavedGame(patched([...S, 'variants', 'monuments'], true));
+    expect(on.ok && on.value.history.entries[0]!.state.variants.monuments).toBe(true);
+    expect(parseSavedGame(patched([...S, 'variants', 'monuments'], 'ja')).ok).toBe(false);
+  });
+});

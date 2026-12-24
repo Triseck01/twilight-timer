@@ -14,7 +14,7 @@ import { GameSession } from './game-session';
   template: `
     <nav class="controls" [attr.aria-label]="t('controls.label')">
       @if (prominent()) {
-        <button type="button" class="interventions prominent" [disabled]="paused()" (click)="interventions.set(true)">
+        <button type="button" class="interventions prominent" [disabled]="paused()" (click)="openInterventions()">
           {{ t('controls.interventions') }}
         </button>
       }
@@ -22,7 +22,7 @@ import { GameSession } from './game-session';
       <button type="button" [disabled]="!session.canUndo() || paused()" (click)="session.undo()">{{ t('controls.undo') }}</button>
       <button type="button" [disabled]="!session.canRedo() || paused()" (click)="session.redo()">{{ t('controls.redo') }}</button>
       @if (!prominent()) {
-        <button type="button" class="interventions" [disabled]="paused()" (click)="interventions.set(true)">
+        <button type="button" class="interventions" [disabled]="paused()" (click)="openInterventions()">
           {{ t('controls.interventions') }}
         </button>
       }
@@ -32,7 +32,7 @@ import { GameSession } from './game-session';
       }
     </nav>
     @if (interventions()) {
-      <app-interventions-dialog (done)="interventions.set(false)" />
+      <app-interventions-dialog (done)="closeInterventions()" />
     }
     @if (paused()) {
       <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" data-testid="pause-overlay">
@@ -118,6 +118,17 @@ export class GameControls {
       const button = this.resumeButton();
       if (button) afterNextRender(() => button.nativeElement.focus(), { injector: this.injector });
     });
+  }
+
+  /** Solange „Eingriffe“ offen ist, stehen alle Uhren (M7-V E1). */
+  protected openInterventions(): void {
+    this.session.hold();
+    this.interventions.set(true);
+  }
+
+  protected closeInterventions(): void {
+    this.interventions.set(false);
+    this.session.release();
   }
 
   protected pause(): void {

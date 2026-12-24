@@ -14,6 +14,7 @@ export const DE = {
   'title.game': 'Spiel – Twilight Timer',
 
   'nav.backToStart': '← Start',
+  'nav.backToNewGame': '← Zurück zu Neues Spiel',
   'nav.mainMenu': 'Hauptmenü',
 
   'start.newGame': 'Neues Spiel',
@@ -283,6 +284,7 @@ export const EN: Record<MessageKey, string> = {
   'title.game': 'Game – Twilight Timer',
 
   'nav.backToStart': '← Start',
+  'nav.backToNewGame': '← Back to new game',
   'nav.mainMenu': 'Main menu',
 
   'start.newGame': 'New game',

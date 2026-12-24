@@ -4,7 +4,7 @@ import { DEFAULT_CONFIG } from './config';
 import { applyEvent, createGame } from './game';
 import type { GameEvent, GameSetup, GameState, Result, TimeConfig, Variants } from './types';
 
-export const NO_VARIANTS: Variants = { pok: true, thundersEdge: false, discordantStars: false, tradeGoods: true };
+export const NO_VARIANTS: Variants = { pok: true, thundersEdge: false, discordantStars: false, monuments: false, tradeGoods: true };
 
 /** Gültige Farben und Völker (ohne Naalu) für Testspieler in Sitzreihenfolge. */
 const TEST_COLORS = ['black', 'red', 'blue', 'green', 'gold', 'purple', 'neon-orange', 'neon-pink'];

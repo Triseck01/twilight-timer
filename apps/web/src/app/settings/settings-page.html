@@ -1,6 +1,10 @@
 <main class="page">
   <header class="page-header">
-    <a routerLink="/" class="back">{{ t('nav.backToStart') }}</a>
+    @if (fromNewGame) {
+      <a routerLink="/neues-spiel" [queryParams]="{ fortsetzen: 1 }" class="back">{{ t('nav.backToNewGame') }}</a>
+    } @else {
+      <a routerLink="/" class="back">{{ t('nav.backToStart') }}</a>
+    }
     <h1>{{ t('settings.title') }}</h1>
   </header>
 

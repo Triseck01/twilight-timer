@@ -204,3 +204,22 @@ describe('NewGamePage (N1–N4)', () => {
     expect(navigate).toHaveBeenCalledWith('/spiel');
   });
 });
+
+describe('NewGamePage: Monuments+ (M7-V X1)', () => {
+  it('Schalter „Monuments+“ (Standard aus), in der Zusammenfassung und im Spiel', async () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ imports: [NewGamePage], providers: [provideRouter([]), { provide: STORAGE, useValue: null }] });
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(NewGamePage);
+    const el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    const box = el.querySelector<HTMLInputElement>('input[type=checkbox][name="monuments"]');
+    expect(box, 'Schalter fehlt').toBeTruthy();
+    expect(box!.checked).toBe(false);
+    expect(box!.closest('label')?.textContent).toContain('Monuments+');
+    box!.click();
+    await fixture.whenStable();
+    const draft = (fixture.componentInstance as unknown as { draft: () => { variants: { monuments: boolean } } }).draft();
+    expect(draft.variants.monuments).toBe(true);
+  });
+});

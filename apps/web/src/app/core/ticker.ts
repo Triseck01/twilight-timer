@@ -11,6 +11,8 @@ export const NOW = new InjectionToken<() => number>('NOW', { factory: () => () =
 export class Ticker {
   private readonly nowFn = inject(NOW);
   private readonly state = signal(this.nowFn());
+  /** Eingefrorene Zeit, solange „Eingriffe“ offen ist (M7-V E1); `null` = echte Zeit. */
+  private frozenAt: number | null = null;
   readonly now = this.state.asReadonly();
 
   constructor() {
@@ -25,6 +27,12 @@ export class Ticker {
   }
 
   refresh(): void {
-    this.state.set(this.nowFn());
+    this.state.set(this.frozenAt ?? this.nowFn());
+  }
+
+  /** Friert die Anzeige auf `atMs` ein (`null` hebt das auf). */
+  freeze(atMs: number | null): void {
+    this.frozenAt = atMs;
+    this.refresh();
   }
 }

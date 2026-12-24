@@ -158,7 +158,7 @@
           <dt>{{ t('newGame.timeModel') }}</dt>
           <dd>{{ presetLabel() }}</dd>
         </dl>
-        <p><a routerLink="/einstellungen">{{ t('newGame.changeTimes') }}</a></p>
+        <p><a routerLink="/einstellungen" [queryParams]="{ von: 'neues-spiel' }">{{ t('newGame.changeTimes') }}</a></p>
       </div>
       @if (startError(); as error) {
         <p class="problems" role="alert">{{ error }}</p>

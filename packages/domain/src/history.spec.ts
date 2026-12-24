@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clockView } from './game';
-import { HISTORY_LIMIT, createHistory, current, dispatch, redo, undo } from './history';
+import { HISTORY_LIMIT, createHistory, current, dispatch, redo, skipTime, undo } from './history';
 import { expectError, newGame, pickAll, player, unwrap } from './test-utils';
 import type { GameEvent, History } from './types';
 
@@ -134,5 +134,42 @@ describe('Undo/Redo (AC14)', () => {
     expect(h.entries).toHaveLength(HISTORY_LIMIT + 1);
     for (let i = 0; i < HISTORY_LIMIT; i++) h = unwrap(undo(h, 99_999));
     expectError(undo(h, 99_999), 'NOTHING_TO_UNDO');
+  });
+});
+
+describe('Zeit überspringen, solange „Eingriffe“ offen ist (M7-V E1)', () => {
+  it('Uhr steht ab „from“ und läuft ab „to“ weiter; kein Undo-Schritt, keine Pause', () => {
+    let h = start(); // p2 ab 5000
+    const entries = h.entries.length;
+    h = skipTime(h, 65_000, 125_000); // Eingriffe 60 s offen
+    expect(clockView(current(h), 125_000)).toMatchObject({ kind: 'turn', playerId: 'p2', elapsedMs: 60_000, running: true });
+    expect(clockView(current(h), 135_000)).toMatchObject({ elapsedMs: 70_000 });
+    expect(h.entries).toHaveLength(entries);
+    expect(current(h).pausedTotalMs).toBe(0);
+    expect(current(h).stats.pauseCount).toBe(0);
+  });
+
+  it('ein Eingriff zum Zeitpunkt des Öffnens gilt ab dort; danach zählt nur die Zeit nach dem Schließen (E2)', () => {
+    let h = start();
+    h = d(h, { type: 'skipTurn', atMs: 65_000 }); // während des offenen Fensters, Zeitstempel = Öffnen
+    h = skipTime(h, 65_000, 125_000);
+    const view = clockView(current(h), 135_000);
+    expect(view).toMatchObject({ kind: 'turn', elapsedMs: 10_000 });
+  });
+
+  it('pausiertes Spiel bleibt pausiert', () => {
+    let h = start();
+    h = d(h, { type: 'pause', atMs: 65_000 });
+    h = skipTime(h, 70_000, 125_000);
+    expect(current(h).pause).toEqual({ since: 65_000 });
+    expect(clockView(current(h), 200_000)).toMatchObject({ elapsedMs: 60_000, running: false });
+  });
+
+  it('Undo nach dem Überspringen rechnet die übersprungene Zeit nicht nachträglich an', () => {
+    let h = start();
+    h = d(h, { type: 'endTurn', atMs: 65_000 });
+    h = skipTime(h, 70_000, 130_000);
+    h = unwrap(undo(h, 130_000));
+    expect(clockView(current(h), 130_000)).toMatchObject({ playerId: 'p2', elapsedMs: 60_000 });
   });
 });

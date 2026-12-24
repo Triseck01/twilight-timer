@@ -5,13 +5,14 @@ import { I18n } from '../../core/i18n/i18n';
 import { colorEdge, colorHex } from '../../core/player-color';
 import { Ticker } from '../../core/ticker';
 import { AskedClock } from '../asked-clock';
+import { BankLine } from '../bank-line';
 import { Countdown } from '../countdown';
 import { GameSession } from '../game-session';
 
 /** Agendaphase (M5): Einleitung, Zeitfenster „Sobald“/„Nachdem“, Abstimmung, Ergebnis abhandeln – je Agenda. */
 @Component({
   selector: 'app-agenda-view',
-  imports: [AskedClock, Countdown, FactionBadge],
+  imports: [AskedClock, Countdown, FactionBadge, BankLine],
   templateUrl: './agenda-view.html',
   styleUrl: './agenda-view.scss',
 })

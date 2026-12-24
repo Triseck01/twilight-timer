@@ -137,10 +137,13 @@ section.active {
   text-decoration: line-through;
 }
 
-.bank {
+app-bank-line {
   flex: none;
-  font-size: 1.5rem;
-  font-variant-numeric: tabular-nums;
+}
+
+/* Bank des Gefragten links in der Knopfzeile (M7-V B1) – unten links, ohne zusätzliche Höhe. */
+.answers app-bank-line {
+  align-self: center;
 }
 
 progress {

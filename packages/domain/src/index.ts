@@ -7,7 +7,7 @@ export { elapsedMs } from './clock';
 export { CONFIG_LIMITS, DEFAULT_CONFIG, adjustConfig, parseConfig, presetConfig, updateConfig } from './config';
 export { formatDuration } from './format';
 export { applyEvent, clockView, createGame } from './game';
-export { HISTORY_LIMIT, createHistory, current, dispatch, redo, undo } from './history';
+export { HISTORY_LIMIT, createHistory, current, dispatch, redo, skipTime, undo } from './history';
 export { actionOrder, cardsPerPlayer, pickOrder, secondaryOrder, speakerFirst, voteOrder } from './order';
 export { finalStats, interimStats } from './stats';
 export { SAVE_FORMAT, SAVE_VERSION, parseSavedGame, type SavedGame } from './persist';

@@ -2,7 +2,7 @@
 
 > **Zweck:** Aktueller Meilenstein, Akzeptanzkriterien und Freigaben des Nutzers. Änderungen nur mit Bestätigung des Nutzers.
 
-**Aktuell:** M7-A + M7-T (Nachtrag), danach M8
+**Aktuell:** M7-V (Verbesserungen nach dem Testspiel), danach M8
 **Als Nächstes:** M8 – Warnungen, Ton, Display wachhalten
 
 | Meilenstein | Kriterien freigegeben | Abnahme |
@@ -313,3 +313,23 @@ Ablauf je Agenda (Entscheidung des Nutzers): Vorlesen → „Sobald“ (Veto) �
 | T2 | Während der Ankündigung läuft keine Zug-/Wahlzeit, keine Bank; danach startet sie automatisch; Antippen startet sofort |
 | T3 | Pause hält die Ankündigung an; Undo führt zum vorigen Zug bzw. zur vorigen Wahl |
 | T4 | Browser-Test mit gesteuerter Uhr (Strategie und Aktion) |
+
+## M7-V – Verbesserungen nach dem Testspiel (freigegeben 2026-12-24)
+
+Entscheidungen des Nutzers: Undo bleibt wie bisher (Uhr läuft ab Stand beim Fehlklick; bei Bedarf Bank ±1 min); keine eigene Schaltfläche für die Extra-Aktion des Planeten Thunder's Edge („Eingriffe → Zusatzzug“ reicht); Schalter Monuments+ in jedem Fall, Funktion nur, falls er Regeln ändert.
+
+| # | Kriterium |
+|---|---|
+| R1 | Einstellungen aus „Neues Spiel“ geöffnet → Link „Zurück zu Neues Spiel“ statt „Zurück zum Start“; Änderungen wie bisher sofort gespeichert |
+| R2 | Zurück in Schritt 3 mit allen Eingaben (Erweiterungen, Spieler, Farben, Völker); Zusammenfassung zeigt die neuen Zeiten |
+| R3 | Aus dem Hauptmenü geöffnet: unverändert „Zurück zum Start“ |
+| R4 | DE/EN, axe; Browser-Test für den Weg |
+| B1 | Wo die Uhr eines Spielers läuft, steht unten links klein seine Bank wie in der Aktionsphase: Strategie-Wahl, Abstimmung, Personen-Timer in Sekundärphase und Agenda-Fenstern |
+| B2 | Strategie/Agenda/Fragerunden belasten die Bank nicht – reine Anzeige |
+| B3 | Negative Bank rot; bei Startbank 0 ohne Gutschrift („Nur Zeiten“) keine Bank-Anzeige |
+| B4 | Browser-Test iPad quer: nichts läuft über |
+| E1 | „Eingriffe“ geöffnet → alle Uhren stehen; geschlossen → laufen weiter; Zeit zählt niemandem und nicht als Pause |
+| E2 | Ein Eingriff wirkt auf den Stand beim Öffnen des Fensters |
+| E3 | Domain-/Web-Tests und Browser-Test mit gesteuerter Uhr |
+| X1 | Neues Spiel Schritt 1: Schalter „Monuments+“ (Standard aus), in der Zusammenfassung genannt, im Spiel gespeichert |
+| X2 | Alte Spielstände und Exporte ohne das Feld laden weiter (= aus) |

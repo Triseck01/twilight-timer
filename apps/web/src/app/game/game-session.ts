@@ -7,6 +7,7 @@ import {
   current,
   dispatch,
   redo,
+  skipTime,
   undo,
   type GameEvent,
   type GameSetup,
@@ -15,7 +16,7 @@ import {
   type TimeConfig,
 } from '@twilight-timer/domain';
 import { GAME_STORAGE, GameRepository, newGameId } from '../core/game-repository';
-import { NOW } from '../core/ticker';
+import { NOW, Ticker } from '../core/ticker';
 
 /** Ereignis ohne Zeitstempel; den setzt die Sitzung beim Absenden. */
 export type EventInput = GameEvent extends infer E ? (E extends GameEvent ? Omit<E, 'atMs'> : never) : never;
@@ -28,7 +29,12 @@ const HEARTBEAT_MS = 5000;
 /** Das laufende Spiel (Verlauf mit Undo/Redo). Jede Änderung wird sofort gespeichert (M7). */
 @Service()
 export class GameSession {
-  private readonly now = inject(NOW);
+  private readonly clock = inject(NOW);
+  private readonly ticker = inject(Ticker);
+  /** Seit wann „Eingriffe“ offen ist (M7-V E1); solange gilt diese Zeit für Anzeige und Ereignisse. */
+  private heldSince: number | null = null;
+  /** Zeit für Ereignisse: eingefroren während `hold`, sonst die echte Zeit. */
+  private readonly now = () => this.heldSince ?? this.clock();
   private readonly repo = inject(GameRepository);
   private readonly storage = inject(GAME_STORAGE);
   private readonly history = signal<History | null>(null);
@@ -120,8 +126,36 @@ export class GameSession {
     return this.apply((h) => dispatch(h, { ...event, atMs: this.now() } as GameEvent));
   }
 
+  /**
+   * „Eingriffe“ geöffnet (M7-V E1): alle Uhren stehen ab jetzt, Eingriffe gelten zu diesem Zeitpunkt (E2).
+   * Keine Pause – die Zeit bis `release` zählt niemandem und erscheint nicht in der Pausenstatistik.
+   */
+  hold(): void {
+    const g = this.game();
+    if (this.heldSince !== null || !g || g.pause || g.step.kind === 'finished') return;
+    this.heldSince = this.clock();
+    this.ticker.freeze(this.heldSince);
+  }
+
+  /** „Eingriffe“ geschlossen: Uhren laufen ab jetzt weiter, die Zwischenzeit wird übersprungen. */
+  release(): void {
+    const since = this.heldSince;
+    if (since === null) return;
+    this.heldSince = null;
+    this.ticker.freeze(null);
+    this.apply((h) => ({ ok: true, value: skipTime(h, since, this.clock()) }));
+  }
+
   /** Pausiert ein laufendes, nicht pausiertes Spiel (beim Verlassen der Spielansicht, M3-H). */
   pauseIfRunning(): void {
+    const since = this.heldSince;
+    if (since !== null) {
+      // Fenster „Eingriffe“ war offen: Pause ab dem Öffnen (die Uhren standen seitdem ohnehin).
+      this.heldSince = null;
+      this.ticker.freeze(null);
+      this.apply((h) => dispatch(h, { type: 'pause', atMs: since }));
+      return;
+    }
     const g = this.game();
     if (g && !g.pause && g.step.kind !== 'finished') this.dispatch({ type: 'pause' });
   }
