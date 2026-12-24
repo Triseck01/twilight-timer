@@ -1,6 +1,6 @@
 # 08 – Thunder's Edge und Monuments+: Was braucht der Timer?
 
-> **Zweck:** Recherche (2026-12-24, M7-V), ob die Erweiterungen den Ablauf ändern, den der Timer führt. Ergebnis: Thunder's Edge ändert nichts am Rundenablauf. Monuments+ ist nicht geprüft, weil der Regeltext nicht abrufbar war.
+> **Zweck:** Recherche (2026-12-24, M7-V), ob die Erweiterungen den Ablauf ändern, den der Timer führt. Ergebnis: Weder Thunder's Edge noch Monuments+ ändern den Rundenablauf.
 
 ## Thunder's Edge (offizielles Regelheft, `te_rulebook_web.pdf`, 16 Seiten, per `pdftotext` gelesen)
 
@@ -20,8 +20,16 @@ Quellen: Regelheft (FFG/Asmodee CDN), https://www.fantasyflightgames.com/en/news
 
 **Offen:** Texte der 20 galaktischen Ereigniskarten und der Modus „Twilight's Fall“. Ändert eine Karte den Ablauf (Reihenfolge, Phase, Abstimmung), muss der Timer nachziehen.
 
-## Monuments+ (Fan-Erweiterung, v3.01)
+## Monuments+ (Fan-Erweiterung, Regelheft „Monument 3.1 Rulebook 1.0“, 12 Seiten, vom Nutzer bereitgestellt)
 
-- Regeltext nicht abrufbar: Scribd liefert nur eine leere Seitenhülle, Fandom und BoardGameGeek blockieren den Abruf.
-- Aus Suchergebnissen: Monumente setzt man im eigenen Zug der Aktionsphase oder nach der Construction-Primärfähigkeit. Beides läuft im bestehenden Ablauf mit.
-- Umsetzung (M7-V X1, X2): Schalter „Monuments+“, im Spielstand vermerkt, **ohne Wirkung auf den Ablauf**. Falls das Regelheft eine Ablaufänderung zeigt: neuer Meilenstein.
+| Inhalt | Wirkung auf den Timer | Umsetzung |
+|---|---|---|
+| Je Volk eine Monument-Karte. Regeln, Auslöser und Komponenten-Aktionen stehen auf der Karte, manche mit DEPLOY | innerhalb von Zügen bzw. als Komponenten-Aktion | nichts nötig |
+| Setzen: „After you perform the primary ability of the Construction strategy card, if your monument is not on the game board, you may place your monument.“ Nicht mit der Sekundärfähigkeit | Teil der Construction-Primärfähigkeit | nichts nötig („Primär erledigt“ danach) |
+| Optionaler Ersatz der Construction-Karte (Nummer 4 bleibt); Variante „Civitas“ für Twilight's Fall | gleicher Ablauf Primär → Sekundär | nichts nötig |
+| 2 neue Agenden (Gesetze „Cathedral of Ixth“, „Minister of Culture“) | normale Abstimmung | nichts nötig |
+| 3 Aktionskarten (Festival, Rebel Bombing, Renovation) und 2 Twilight's-Fall-Karten (Dematerialize, Materialize) | im Zug als Aktion | nichts nötig |
+| 2 geheime Ziele: „Defend a Great Work“ (Statusphase) und „Topple a Monument“ (Aktionsphase) | normale Wertung | nichts nötig |
+| Angepasste Ereigniskarte „Monuments to the Ages“ | nur Klarstellung des Begriffs „monument“ | nichts nötig |
+
+Ergebnis: Monuments+ ändert weder Phasen noch Reihenfolge noch Zeitpunkte. Der Schalter (M7-V X1, X2) bleibt ein reiner Vermerk. Kartenübersicht und Änderungen: https://monuments.cacotopos.com/

@@ -96,7 +96,7 @@
 - Neue Variante im Spielstand (`variants.monuments`): Prüfer akzeptiert alte Schlüsselmenge **oder** neue, `migrate` ergänzt `false`. Muster für künftige Felder in `variants`.
 - Rückweg Einstellungen → Neues Spiel per Query (`?von=neues-spiel` → `?fortsetzen=1`); Eingaben im `NewGameDraftStore` (nur Arbeitsspeicher), ohne `fortsetzen` frisch.
 - Bank-Zeile in den Frage-Flächen (Sekundär, Agenda-Fenster) **in der Knopfzeile** links – eine eigene Zeile darunter ließ die Sekundärphase auf dem iPad quer 30 px scrollen (Layout-Test fand es).
-- Thunder's Edge / Monuments+: Recherche und offene Punkte in `docs/planning/08-thunders-edge-monuments.md`. Regelheft-PDFs mit `pdftotext` (poppler, per Homebrew) lesbar; Scribd liefert keinen Text aus.
+- Thunder's Edge / Monuments+: Recherche und offene Punkte in `docs/planning/08-thunders-edge-monuments.md`. Regelheft-PDFs mit `pdftotext` (poppler, per Homebrew) lesbar; Kartentexte sind oft nur Bilder → Seiten mit dem Read-Tool ansehen. Scribd liefert keinen Text aus.
 
 ## Veröffentlichung
 - GitHub Pages brach am 2026-11-06 mehrfach mit „Deployment cancelled“ ab (Statusseite grün); Neustart nur des Deploy-Jobs half nicht sofort. Vor jedem Neustart doppelte Pages-Artefakte des Laufs löschen. CI ist per „Run workflow“ (workflow_dispatch) manuell startbar.
