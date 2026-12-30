@@ -62,6 +62,37 @@
             +
           </button>
         </li>
+        @if (key === 'startBankSec' && fromNewGame) {
+          <!-- Startbank je Spieler (M8-B): nur aus „Neues Spiel“, gilt nur für dieses Spiel. -->
+          <li class="individual">
+            <button type="button" class="secondary" [attr.aria-expanded]="individualOpen()" (click)="individualOpen.set(!individualOpen())">
+              {{ t('settings.individualBanks') }}
+            </button>
+            @if (individualOpen()) {
+              <p class="hint">{{ t('settings.individualHint') }}</p>
+              <ul class="player-banks" data-testid="individual-banks">
+                @for (p of draftPlayers(); track p.key) {
+                  <li class="player-bank" [style.--player-color]="colorHex(p.color)" [style.--player-edge]="colorEdge(p.color)">
+                    <span class="player-name">{{ p.name }}</span>
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      [attr.aria-label]="t('settings.playerBank', { name: p.name })"
+                      [attr.aria-invalid]="bankError() === p.key"
+                      [value]="bankText(p.key)"
+                      (change)="setBank(p.key, $any($event.target))"
+                    />
+                    @if (bankError() === p.key) {
+                      <span class="bank-error" role="alert">{{ t('settings.bankInvalid') }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+              <button type="button" class="secondary" (click)="resetBanks()">{{ t('settings.banksReset') }}</button>
+            }
+          </li>
+        }
       }
     </ul>
   </section>
@@ -83,6 +114,20 @@
         {{ t('settings.creditPass') }}
       </label>
     }
+  </section>
+
+  <section aria-labelledby="sound-title">
+    <h2 id="sound-title">{{ t('settings.sound') }}</h2>
+    <label class="switch">
+      <input type="checkbox" name="soundEnabled" [checked]="sound.enabled()" (change)="sound.setEnabled($any($event.target).checked)" />
+      {{ t('settings.soundEnabled') }}
+    </label>
+    <div class="tones" role="group" [attr.aria-label]="t('settings.tone')">
+      @for (tone of tones; track tone) {
+        <button type="button" class="choice" [attr.aria-pressed]="sound.tone() === tone" (click)="sound.setTone(tone)">{{ toneLabel(tone) }}</button>
+      }
+      <button type="button" class="secondary" (click)="preview()">{{ t('settings.preview') }}</button>
+    </div>
   </section>
 
   <button type="button" class="secondary reset" (click)="reset()">{{ t('settings.reset') }}</button>

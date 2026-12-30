@@ -1,5 +1,6 @@
 import { announcedClock, countedMs, elapsedMs, resumeClock, startClock, stopClock } from './clock';
 import { PLAYER_COLORS } from './colors';
+import { CONFIG_LIMITS } from './config';
 import { NAALU_ID, availableFactions } from './factions';
 import { actionOrder, nextActor, pickOrder, reversedVoteOrder, secondaryOrder, speakerFirst, voteOrder } from './order';
 import { createStats, recordEvent } from './stats';
@@ -30,6 +31,7 @@ export function createGame(setup: GameSetup, config: TimeConfig, atMs: number): 
   if (error) return { ok: false, error };
   const seatIds = setup.players.map((p) => p.id);
   const speakerId = setup.speakerId ?? seatIds[0]!;
+  const startBankMs = (id: PlayerId) => (setup.startBankSec?.[id] ?? config.startBankSec) * 1000;
   return ok({
     schemaVersion: 1,
     config: { ...config, warnAtSec: [...config.warnAtSec] },
@@ -39,7 +41,7 @@ export function createGame(setup: GameSetup, config: TimeConfig, atMs: number): 
       name: p.name,
       color: p.color,
       factionId: p.factionId,
-      bankMs: config.startBankSec * 1000,
+      bankMs: startBankMs(p.id),
       passed: false,
     })),
     speakerId,
@@ -53,7 +55,7 @@ export function createGame(setup: GameSetup, config: TimeConfig, atMs: number): 
     step: { kind: 'pick', queue: pickOrder(seatIds, speakerId), index: 0, clock: announcedClock(atMs, config.announceSec * 1000) },
     pause: null,
     pausedTotalMs: 0,
-    stats: createStats(seatIds, config.startBankSec * 1000, atMs),
+    stats: createStats(seatIds, startBankMs, atMs),
   });
 }
 
@@ -72,6 +74,11 @@ function validateSetup(setup: GameSetup): DomainError | null {
   const allowed = new Set(availableFactions(setup.variants).map((f) => f.id));
   if (!factions.every((f) => allowed.has(f))) return invalid('Unbekanntes Volk oder Volk aus einer nicht gewählten Erweiterung.');
   if (new Set(factions).size !== n) return invalid('Jedes Volk darf nur einmal vorkommen.');
+  const { max: maxBank } = CONFIG_LIMITS.startBankSec;
+  for (const [id, sec] of Object.entries(setup.startBankSec ?? {})) {
+    if (!ids.has(id)) return invalid('Startbank für einen unbekannten Spieler.');
+    if (!Number.isInteger(sec) || sec < 0 || sec > maxBank) return invalid(`Startbank muss zwischen 0 und ${maxBank} s liegen.`);
+  }
   return null;
 }
 

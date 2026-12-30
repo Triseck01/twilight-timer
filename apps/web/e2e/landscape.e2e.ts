@@ -94,6 +94,7 @@ test('8 Spieler mit langen Volksnamen: nichts abgeschnitten, kein Scrollen (U8)'
   for (let i = 0; i < 8; i++) await fillPlayer(page, i, EIGHT[i]!);
   await page.getByRole('button', { name: 'Weiter' }).click();
   await page.getByRole('button', { name: 'Spiel starten' }).click();
+  await expect(page.getByTestId('picker')).toBeVisible();
   await expectLandscapeUsed(page, '[data-testid="picker-logo"] img');
   for (const card of [1, 2, 3, 4, 5, 6, 7, 8]) await choose(page, card);
   await expectLandscapeUsed(page, '[data-testid="active-logo"] img');

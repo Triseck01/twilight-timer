@@ -10,3 +10,17 @@ export function formatDuration(seconds: number): string {
   const rest = String(whole % 60).padStart(2, '0');
   return `${negative ? '-' : ''}${minutes}:${rest}`;
 }
+
+/**
+ * Liest eine Dauer (M8-B): „m:ss“ (Minuten beliebig), „h:mm:ss“ oder ganze Minuten. Ungültig → `null`.
+ * Grenzen (z. B. 0–3:00:00) prüft der Aufrufer.
+ */
+export function parseDuration(text: string): number | null {
+  const t = text.trim();
+  if (/^\d+$/.test(t)) return Number(t) * 60;
+  const m = /^(\d+):([0-5]\d)$/.exec(t);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  const h = /^(\d+):([0-5]\d):([0-5]\d)$/.exec(t);
+  if (h) return Number(h[1]) * 3600 + Number(h[2]) * 60 + Number(h[3]);
+  return null;
+}

@@ -1,7 +1,9 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DEFAULT_CONFIG, presetConfig } from '@twilight-timer/domain';
+import { SoundPrefs } from '../core/sound-prefs';
 import { STORAGE } from '../core/storage';
+import { TonePlayer } from '../core/tone-player';
 import { SettingsPage } from './settings-page';
 import { SettingsStore } from './settings-store';
 
@@ -105,5 +107,35 @@ describe('SettingsPage (E2)', () => {
 
   it('Link zurück zum Start', () => {
     expect(el.querySelector('a[href="/"]')).not.toBeNull();
+  });
+});
+
+describe('SettingsPage: Warntöne (M8 W4, W5)', () => {
+  it('Schalter, fünf Töne zur Auswahl, Probehören spielt den gewählten', async () => {
+    const play = vi.fn();
+    TestBed.configureTestingModule({
+      imports: [SettingsPage],
+      providers: [provideRouter([]), { provide: STORAGE, useValue: null }, { provide: TonePlayer, useValue: { play } }],
+    });
+    const fixture = TestBed.createComponent(SettingsPage);
+    const el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    const prefs = TestBed.inject(SoundPrefs);
+    const btn = (name: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)!;
+
+    const box = el.querySelector<HTMLInputElement>('input[type=checkbox][name="soundEnabled"]')!;
+    expect(box.checked).toBe(true);
+    box.click();
+    await fixture.whenStable();
+    expect(prefs.enabled()).toBe(false);
+
+    for (const name of ['Sensor-Ping', 'Komm-Signal', 'Ratsgong', 'Roter Alarm', 'Kristall']) expect(btn(name), name).toBeTruthy();
+    expect(btn('Sensor-Ping').getAttribute('aria-pressed')).toBe('true');
+    btn('Ratsgong').click();
+    await fixture.whenStable();
+    expect(prefs.tone()).toBe('gong');
+    expect(btn('Ratsgong').getAttribute('aria-pressed')).toBe('true');
+    btn('Probehören').click();
+    expect(play).toHaveBeenCalledWith('gong');
   });
 });

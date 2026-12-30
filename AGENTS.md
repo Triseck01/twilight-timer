@@ -26,7 +26,7 @@ twilight-timer/
 2. **`domain` ist rein:** Zeit kommt als Parameter (`nowMs` / Event-Zeitstempel). Lint erzwingt es (ADR 0003).
 3. **Bank-Formel** aus Konzept §4.1; Bank darf negativ werden. Sekundärphase und Pause: keine laufende Uhr.
 4. **Undo/Redo:** Event + Zustand pro Eintrag; Zeit zwischen Fehlklick und Undo wird niemandem angerechnet (ADR 0005, Konzept §5.5).
-5. **Alle Spieler haben dieselben Zeiten**; Konfiguration wird beim Anlegen eines Spiels kopiert.
+5. **Alle Spieler haben dieselben Zeiten** – einzige Ausnahme: Startbank je Spieler (ADR 0009); Konfiguration wird beim Anlegen eines Spiels kopiert.
 
 ## Brücken (Schnittstellen, an denen Zustand lebt)
 | Brücke | Von → Nach | Risiko |

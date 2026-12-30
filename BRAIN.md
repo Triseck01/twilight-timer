@@ -98,6 +98,13 @@
 - Bank-Zeile in den Frage-Flächen (Sekundär, Agenda-Fenster) **in der Knopfzeile** links – eine eigene Zeile darunter ließ die Sekundärphase auf dem iPad quer 30 px scrollen (Layout-Test fand es).
 - Thunder's Edge / Monuments+: Recherche und offene Punkte in `docs/planning/08-thunders-edge-monuments.md`. Regelheft-PDFs mit `pdftotext` (poppler, per Homebrew) lesbar; Kartentexte sind oft nur Bilder → Seiten mit dem Read-Tool ansehen. Scribd liefert keinen Text aus.
 
+## Warnungen und Startbank (M8/M8-B)
+- Ton nur bei steigendem `passed` zwischen zwei Takten mit **identischem Zustandsobjekt** und ≤ 2 s Abstand → kein Nachholen nach Pause/Undo/Laden/„Eingriffe“/Hintergrund (ADR 0010). Tests: `TestBed.tick()` nach `Ticker.refresh()`, Uhr in 250-ms-Schritten.
+- Töne im Browser-Test zählen: `AudioContext.prototype.createOscillator` per Init-Skript umhüllen (`e2e/warnings.e2e.ts`).
+- Pulsieren als **Innenschatten** (`.pulse` in `styles.scss`) – ragt nicht über die Fläche hinaus, Layout-Tests bleiben gültig; Schlüsselbilder enthalten den Rand `--player-edge`, weil die Animation `box-shadow` überschreibt.
+- Startbank je Spieler braucht kein neues Speicherformat (`bankMs` je Spieler) → ADR 0009.
+- Nach `navigateByUrl` im Browser-Test auf ein Element der Zielseite warten – der 8-Spieler-Test maß sonst gelegentlich die alte Seite.
+
 ## Veröffentlichung
 - GitHub Pages brach am 2026-11-06 mehrfach mit „Deployment cancelled“ ab (Statusseite grün); Neustart nur des Deploy-Jobs half nicht sofort. Vor jedem Neustart doppelte Pages-Artefakte des Laufs löschen. CI ist per „Run workflow“ (workflow_dispatch) manuell startbar.
 - macOS hat kein `timeout`-Kommando → Überwachen per Schleife mit `sleep`.

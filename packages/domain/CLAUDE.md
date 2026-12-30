@@ -25,7 +25,8 @@
 | `stats.ts` | Statistik fortschreiben (`recordEvent`), `interimStats`, `finalStats` | clock, time |
 | `factions.ts` | 64 Völker (EN / DE, Erweiterung), `availableFactions`, `NAALU_ID` – Belege: docs/planning/06, 07 | – |
 | `colors.ts` | 8 Spielerfarben (Entscheidung des Nutzers) | – |
-| `format.ts` | `formatDuration` (m:ss, Überzeit mit „-“) | – |
+| `format.ts` | `formatDuration` (m:ss, Überzeit mit „-“), `parseDuration` (m:ss, h:mm:ss, Minuten) | – |
+| `warnings.ts` | `clockWarning`: Pulsieren und überschrittene Ton-Schwellen je Uhr (M8, ADR 0010) | game |
 
 ## Ablauf (Schritte in `GameState.step`)
 `pick` (Strategie, je 5:00) → `turn` ⇄ `secondary` (Aktion) → `agendaQuestion` (nur solange Agenda nicht aktiv) → `status` → je Agenda: `agendaIntro` → `agendaWindow(when)` → `agendaDiscussion` → `agendaWindow(after)` → `vote` … → `agendaResolve` (zweimal) → nächste Runde `pick`.

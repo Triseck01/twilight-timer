@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration } from './format';
+import { formatDuration, parseDuration } from './format';
 
 describe('formatDuration', () => {
   it.each([
@@ -20,5 +20,25 @@ describe('formatDuration', () => {
 
   it('zeigt bei negativen Bruchteilen bereits die angebrochene Überzeit', () => {
     expect(formatDuration(-0.4)).toBe('-0:01');
+  });
+});
+
+describe('parseDuration (M8-B B2): Eingabe m:ss, h:mm:ss oder ganze Minuten', () => {
+  it.each([
+    ['30:00', 1800],
+    ['32:15', 1935],
+    ['0:05', 5],
+    ['0:00', 0],
+    ['180:00', 10_800],
+    ['1:05:30', 3930],
+    ['3:00:00', 10_800],
+    ['45', 2700],
+    [' 12:34 ', 754],
+  ])('„%s“ → %i s', (text, seconds) => {
+    expect(parseDuration(text)).toBe(seconds);
+  });
+
+  it.each(['', 'abc', '1:60', '1:5', '-1:00', '1:2:3', '1:00:60', '12:34:56:78', '1.5'])('„%s“ → null', (text) => {
+    expect(parseDuration(text)).toBeNull();
   });
 });

@@ -9,6 +9,7 @@ import { AnnounceOverlay } from './announce-overlay';
 import { GameControls } from './game-controls';
 import { FinishedView } from './finished/finished-view';
 import { GameSession } from './game-session';
+import { Warnings } from './warnings';
 import { PhaseButton } from './phase-button';
 import { StatusView } from './status/status-view';
 import { StrategyView } from './strategy/strategy-view';
@@ -29,6 +30,7 @@ export class GamePage {
   constructor() {
     // Wer die Spielansicht verlässt (Hauptmenü, Zurück, Einstellungen), pausiert das Spiel (M3-H/H2).
     inject(DestroyRef).onDestroy(() => this.session.pauseIfRunning());
+    inject(Warnings); // Warnungen samt Tönen laufen, solange die Spielansicht offen ist (M8)
   }
 
   protected readonly heading = computed(() => {

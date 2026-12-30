@@ -2,8 +2,8 @@
 
 > **Zweck:** Aktueller Meilenstein, Akzeptanzkriterien und Freigaben des Nutzers. Änderungen nur mit Bestätigung des Nutzers.
 
-**Aktuell:** M7-V (Verbesserungen nach dem Testspiel), danach M8
-**Als Nächstes:** M8 – Warnungen, Ton, Display wachhalten
+**Aktuell:** M8 + M8-B (Warnungen, Töne, individuelle Startbank)
+**Als Nächstes:** M8-W – Display wachhalten (Wake Lock), danach M9
 
 | Meilenstein | Kriterien freigegeben | Abnahme |
 |---|---|---|
@@ -333,3 +333,31 @@ Entscheidungen des Nutzers: Undo bleibt wie bisher (Uhr läuft ab Stand beim Feh
 | E3 | Domain-/Web-Tests und Browser-Test mit gesteuerter Uhr |
 | X1 | Neues Spiel Schritt 1: Schalter „Monuments+“ (Standard aus), in der Zusammenfassung genannt, im Spiel gespeichert |
 | X2 | Alte Spielstände und Exporte ohne das Feld laden weiter (= aus) |
+
+## M8-B – Individuelle Startbank (freigegeben 2026-12-30)
+
+Entscheidungen des Nutzers: Einstellung im Reiter „Zeiten ändern“ aus „Neues Spiel“ Schritt 3; sekundengenau; von Hand geänderte Werte bleiben bei Änderung der normalen Startbank. Ausnahme von Anker 5 („Alle Spieler haben dieselben Zeiten“) nur für die Startbank.
+
+| # | Kriterium |
+|---|---|
+| B1 | Einstellungen aus „Neues Spiel“: Knopf „Individuell je Spieler“ in der Zeile Startbank; aus dem Hauptmenü nicht vorhanden |
+| B2 | Liste aller Spieler (Farbe, Name) mit Eingabe `m:ss`/`h:mm:ss`, sekundengenau, Ziffernblock; vorausgefüllt mit der aktuellen Startbank; 0:00–3:00:00; Ungültiges → Hinweis, nicht übernommen |
+| B3 | Normale Startbank geändert → von Hand geänderte Spieler behalten ihren Wert, übrige ziehen nach; „Alle auf Standard“ setzt zurück |
+| B4 | Werte gelten nur für dieses neue Spiel (nicht in den allgemeinen Einstellungen); Zusammenfassung Schritt 3 nennt Abweichungen; Spiel startet mit diesen Bänken |
+| B5 | Domain: Startbank je Spieler beim Anlegen; Obergrenze/Gutschrift für alle gleich; alte Spielstände laden; ADR zur Ausnahme von Anker 5 |
+| B6 | DE/EN, axe; Unit- und Browser-Test |
+
+## M8 – Warnungen und Töne (freigegeben 2026-12-30)
+
+Entscheidungen des Nutzers: Schwellen wie unten; Ton auch bei 0:00; Standardton Sensor-Ping; Wake Lock später (M8-W).
+
+| # | Kriterium |
+|---|---|
+| W1 | Spielerfläche pulsiert (~1×/s, unter der Anfallsgrenze): Zugzeit ab 0:30, Bank ab 5:00 (nur während die Bank sinkt), Strategie-Wahl ab 1:00, Stimme ab 1:00; Diskussion ab 2:00 als ganzes Feld. „Bewegung reduzieren“ → dauerhaft hervorgehobener Rahmen |
+| W2 | Einmaliger Ton: Zugzeit 0:05; Bank 10:00, 5:00, 3:00, 1:00, 0:00; Strategie-Wahl 0:30, 0:00; Stimme 0:30, 0:00; Diskussion 0:30, 0:00 |
+| W3 | Ton nur beim Überschreiten bei laufender Uhr, je Zug/Wahl/Stimme/Diskussion einmal; kein nachgeholter Ton nach Pause, Neuladen, Undo oder offenem „Eingriffe“; kein Ton während der Ankündigung und in Fragerunden |
+| W4 | Fünf Töne, im Browser erzeugt (keine Audiodateien): Sensor-Ping (Standard), Komm-Signal, Ratsgong, Roter Alarm, Kristall; Auswahl in den Einstellungen mit „Probehören“ |
+| W5 | Schalter „Warntöne“ (Standard an) in den Einstellungen und Lautsprecher-Knopf in der Steuerleiste (🔊 / durchgestrichen) schalten dieselbe Einstellung; sofort wirksam, bleibt nach Neuladen; Pulsieren bleibt auch stumm |
+| W6 | Warnlogik (Schwellen) rein in der Domain, mit gesteuerter Uhr getestet; Ton und Pulsieren in der Web-App |
+| W7 | DE/EN, axe; Browser-Tests: Pulsieren an den Schwellen, Stummschalten, Steuerleiste ohne Überlauf auf dem iPad quer |
+| W8 | Abnahme am iPad: Ton kommt, auch mit Stummschalter geprüft und bewertet |

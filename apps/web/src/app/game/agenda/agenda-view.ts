@@ -6,6 +6,7 @@ import { colorEdge, colorHex } from '../../core/player-color';
 import { Ticker } from '../../core/ticker';
 import { AskedClock } from '../asked-clock';
 import { BankLine } from '../bank-line';
+import { Warnings } from '../warnings';
 import { Countdown } from '../countdown';
 import { GameSession } from '../game-session';
 
@@ -21,6 +22,8 @@ export class AgendaView {
   private readonly ticker = inject(Ticker);
   private readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
+  /** Warnung der laufenden Uhr (M8 W1). */
+  protected readonly pulse = inject(Warnings).pulse;
   protected readonly colorHex = colorHex;
   protected readonly colorEdge = colorEdge;
   protected readonly game = this.session.game;

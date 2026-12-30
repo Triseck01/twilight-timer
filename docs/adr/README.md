@@ -12,3 +12,5 @@
 | [0006](0006-voelker-logos.md) | Völker-Logos aus dem Fandom-Wiki | angenommen (Nutzer) |
 | [0007](0007-sprache-laufzeit-woerterbuch.md) | Sprache über eigenes Laufzeit-Wörterbuch | angenommen |
 | [0008](0008-uhren-anhalten-bei-eingriffen.md) | Uhren anhalten, solange „Eingriffe“ offen ist – ohne Pause | angenommen (Nutzer) |
+| [0009](0009-startbank-je-spieler.md) | Startbank je Spieler (Ausnahme von Anker 5) | angenommen (Nutzer) |
+| [0010](0010-warnungen-und-toene.md) | Warnungen aus der Domain, Töne im Browser erzeugt | angenommen |

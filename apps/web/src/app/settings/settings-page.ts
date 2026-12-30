@@ -1,7 +1,12 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { CONFIG_LIMITS, adjustConfig, formatDuration, presetConfig, updateConfig, type Lang, type PresetId } from '@twilight-timer/domain';
+import { CONFIG_LIMITS, adjustConfig, formatDuration, parseDuration, presetConfig, updateConfig, type Lang, type PresetId } from '@twilight-timer/domain';
 import { I18n } from '../core/i18n/i18n';
+import { colorEdge, colorHex } from '../core/player-color';
+import { SoundPrefs, TONES, type ToneId } from '../core/sound-prefs';
+import { TonePlayer } from '../core/tone-player';
+import { NewGameDraftStore } from '../new-game/new-game-draft-store';
+import { resetBankOverrides, setBankOverride } from '../new-game/new-game-draft';
 import type { MessageKey } from '../core/i18n/messages';
 import { SettingsStore } from './settings-store';
 
@@ -64,5 +69,48 @@ export class SettingsPage {
 
   protected reset(): void {
     this.store.reset();
+  }
+
+  // --- Warntöne (M8 W4, W5) ----------------------------------------------------------------
+  protected readonly sound = inject(SoundPrefs);
+  private readonly tonePlayer = inject(TonePlayer);
+  protected readonly tones = TONES;
+
+  protected toneLabel(id: ToneId): string {
+    return this.t(`tone.${id}` as MessageKey);
+  }
+
+  protected preview(): void {
+    this.tonePlayer.play(this.sound.tone());
+  }
+
+  // --- Startbank je Spieler (M8-B) ---------------------------------------------------------
+  private readonly drafts = inject(NewGameDraftStore);
+  protected readonly colorHex = colorHex;
+  protected readonly colorEdge = colorEdge;
+  protected readonly individualOpen = signal(false);
+  /** Schlüssel des Spielers mit ungültiger Eingabe. */
+  protected readonly bankError = signal<number | null>(null);
+  protected readonly draftPlayers = computed(() => this.drafts.draft().players);
+
+  protected bankText(key: number): string {
+    return formatDuration(this.drafts.draft().bankOverrides[key] ?? this.config().startBankSec);
+  }
+
+  /** Übernimmt eine gültige Eingabe (0:00–3:00:00), sonst Hinweis und keine Änderung. */
+  protected setBank(key: number, input: HTMLInputElement): void {
+    const seconds = parseDuration(input.value);
+    if (seconds === null || seconds > CONFIG_LIMITS.startBankSec.max) {
+      this.bankError.set(key);
+      return;
+    }
+    this.bankError.set(null);
+    this.drafts.draft.update((d) => setBankOverride(d, key, seconds));
+    input.value = this.bankText(key);
+  }
+
+  protected resetBanks(): void {
+    this.bankError.set(null);
+    this.drafts.draft.update(resetBankOverrides);
   }
 }

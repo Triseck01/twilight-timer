@@ -64,6 +64,8 @@ export interface GameSetup {
   /** Sprecher in Runde 1; ohne Angabe Position 1 (Entscheidung des Nutzers). */
   readonly speakerId?: PlayerId;
   readonly variants: Variants;
+  /** Abweichende Startbank je Spieler in Sekunden (M8-B, ADR 0009); übrige Spieler: `config.startBankSec`. */
+  readonly startBankSec?: Readonly<Record<PlayerId, number>>;
 }
 
 export interface Player extends PlayerSetup {

@@ -1,6 +1,6 @@
 import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PLAYER_COLORS, availableFactions, colorLabel, factionLabel, type PresetId, type Variants } from '@twilight-timer/domain';
+import { PLAYER_COLORS, availableFactions, colorLabel, factionLabel, formatDuration, type PresetId, type Variants } from '@twilight-timer/domain';
 import { I18n } from '../core/i18n/i18n';
 import type { MessageKey } from '../core/i18n/messages';
 import { colorEdge, colorHex } from '../core/player-color';
@@ -66,6 +66,16 @@ export class NewGamePage {
       .join(', ');
   });
 
+  /** Startbank mit Abweichungen je Spieler (M8-B B4), z. B. „30:00 · Ben 35:30“. */
+  protected readonly startBankText = computed(() => {
+    const standard = this.config().startBankSec;
+    const { players, bankOverrides } = this.draft();
+    const deviations = players
+      .filter((p) => bankOverrides[p.key] !== undefined && bankOverrides[p.key] !== standard)
+      .map((p) => `${p.name.trim()} ${formatDuration(bankOverrides[p.key]!)}`);
+    return [formatDuration(standard), ...deviations].join(' · ');
+  });
+
   protected readonly colorHex = colorHex;
   protected readonly colorEdge = colorEdge;
 
@@ -115,7 +125,6 @@ export class NewGamePage {
       this.startError.set(this.t('newGame.startError'));
       return;
     }
-    this.store.reset();
     void this.router.navigateByUrl('/spiel');
   }
 }

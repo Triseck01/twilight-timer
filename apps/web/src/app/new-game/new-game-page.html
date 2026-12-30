@@ -157,6 +157,8 @@
           <dd>{{ draft().variants.tradeGoods ? t('newGame.on') : t('newGame.off') }}</dd>
           <dt>{{ t('newGame.timeModel') }}</dt>
           <dd>{{ presetLabel() }}</dd>
+          <dt>{{ t('newGame.startBank') }}</dt>
+          <dd data-testid="start-bank">{{ startBankText() }}</dd>
         </dl>
         <p><a routerLink="/einstellungen" [queryParams]="{ von: 'neues-spiel' }">{{ t('newGame.changeTimes') }}</a></p>
       </div>

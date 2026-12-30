@@ -14,6 +14,8 @@ export interface Draft {
   readonly variants: Variants;
   readonly players: readonly DraftPlayer[];
   readonly nextKey: number;
+  /** Von Hand gesetzte Startbank in Sekunden je Spieler-Schlüssel (M8-B); fehlend = Einstellung. */
+  readonly bankOverrides: Readonly<Record<number, number>>;
 }
 
 const MIN_PLAYERS = 3;
@@ -25,6 +27,7 @@ export function emptyDraft(): Draft {
     variants: { pok: true, thundersEdge: false, discordantStars: false, monuments: false, tradeGoods: true },
     players: [blank(1), blank(2), blank(3)],
     nextKey: 4,
+    bankOverrides: {},
   };
 }
 
@@ -80,10 +83,24 @@ export function step2Problems(d: Draft): Problem[] {
   return problems;
 }
 
-/** Spiel-Setup in Sitzreihenfolge; Sprecher ist Position 1 (Domain-Standard). */
+export function setBankOverride(d: Draft, key: number, seconds: number): Draft {
+  return { ...d, bankOverrides: { ...d.bankOverrides, [key]: seconds } };
+}
+
+/** „Alle auf Standard“ (M8-B B3). */
+export function resetBankOverrides(d: Draft): Draft {
+  return { ...d, bankOverrides: {} };
+}
+
+/** Spiel-Setup in Sitzreihenfolge; Sprecher ist Position 1 (Domain-Standard). Abweichende Startbänke je Spieler-ID. */
 export function toSetup(d: Draft): GameSetup {
+  const id = (i: number) => `p${i + 1}`;
+  const banks = Object.fromEntries(
+    d.players.flatMap((p, i) => (d.bankOverrides[p.key] === undefined ? [] : [[id(i), d.bankOverrides[p.key]!]])),
+  );
   return {
     variants: d.variants,
-    players: d.players.map((p, i) => ({ id: `p${i + 1}`, name: p.name.trim(), color: p.color ?? '', factionId: p.factionId ?? '' })),
+    players: d.players.map((p, i) => ({ id: id(i), name: p.name.trim(), color: p.color ?? '', factionId: p.factionId ?? '' })),
+    ...(Object.keys(banks).length > 0 ? { startBankSec: banks } : {}),
   };
 }

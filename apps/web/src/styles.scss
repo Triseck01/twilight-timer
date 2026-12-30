@@ -130,3 +130,30 @@ input[type='search'] {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/*
+ * Warnung (M8 W1): Fläche pulsiert in der Spielerfarbe, 1× pro Sekunde – weit unter der Anfallsgrenze
+ * (WCAG 2.3.1: höchstens 3 Blitze/s). Innenschatten, damit nichts über die Fläche hinausragt.
+ * „Bewegung reduzieren“: dauerhaft hervorgehobener Rahmen statt Pulsieren.
+ */
+.pulse {
+  animation: tt-pulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes tt-pulse {
+  from {
+    box-shadow: inset 0 0 0 2px var(--player-edge, transparent);
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 2px var(--player-edge, transparent),
+      inset 0 0 2.5rem 0.75rem var(--player-color, var(--tt-accent));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+    box-shadow: inset 0 0 0 0.6rem var(--player-color, var(--tt-accent));
+  }
+}

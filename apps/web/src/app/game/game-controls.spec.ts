@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { clockView } from '@twilight-timer/domain';
+import { SoundPrefs } from '../core/sound-prefs';
 import { Ticker } from '../core/ticker';
 import { GameControls } from './game-controls';
 import { fakeClock, gameProviders, startGame } from './game-test-helpers';
@@ -106,5 +107,27 @@ describe('GameControls: „Eingriffe“ hält die Uhren an (M7-V E1)', () => {
     fakeClock.now = 75_000;
     ticker.refresh();
     expect(clockView(session.game()!, ticker.now())).toMatchObject({ elapsedMs: 15_000 });
+  });
+});
+
+describe('GameControls: Lautsprecher-Knopf (M8 W5)', () => {
+  it('schaltet die Warntöne um; durchgestrichen, wenn stumm', async () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), ...gameProviders()] });
+    startGame();
+    const fixture = TestBed.createComponent(GameControls);
+    const el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    const prefs = TestBed.inject(SoundPrefs);
+    const sound = () => el.querySelector<HTMLButtonElement>('button[aria-label="Warntöne"]')!;
+
+    expect(sound(), 'Knopf fehlt').toBeTruthy();
+    expect(sound().getAttribute('aria-pressed')).toBe('true');
+    expect(sound().querySelector('[data-testid="sound-off"]')).toBeNull();
+    sound().click();
+    await fixture.whenStable();
+    expect(prefs.enabled()).toBe(false);
+    expect(sound().getAttribute('aria-pressed')).toBe('false');
+    expect(sound().querySelector('[data-testid="sound-off"]')).not.toBeNull();
   });
 });

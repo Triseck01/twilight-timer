@@ -4,6 +4,7 @@ import { InterventionsDialog } from './interventions/interventions-dialog';
 import { EndGameButton } from './end-game-button';
 import { formatDuration } from '@twilight-timer/domain';
 import { I18n } from '../core/i18n/i18n';
+import { SoundPrefs } from '../core/sound-prefs';
 import { Ticker } from '../core/ticker';
 import { GameSession } from './game-session';
 
@@ -26,7 +27,20 @@ import { GameSession } from './game-session';
           {{ t('controls.interventions') }}
         </button>
       }
-      <a routerLink="/" class="button menu">{{ t('controls.mainMenu') }}</a>
+      <div class="menu-row">
+        <a routerLink="/" class="button menu">{{ t('controls.mainMenu') }}</a>
+        <!-- Warntöne an/aus (M8 W5): gleiche Einstellung wie in den Einstellungen. -->
+        <button type="button" class="sound" [attr.aria-label]="t('controls.sound')" [attr.aria-pressed]="sound.enabled()" (click)="sound.toggle()">
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+            @if (sound.enabled()) {
+              <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            } @else {
+              <path data-testid="sound-off" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            }
+          </svg>
+        </button>
+      </div>
       @if (session.game()?.step?.kind !== 'status') {
         <app-end-game-button />
       }
@@ -56,8 +70,19 @@ import { GameSession } from './game-session';
       font-weight: 800;
       border-color: var(--tt-accent);
     }
-    .menu {
+    .menu-row {
+      display: flex;
+      gap: 0.5rem;
       margin-top: 0.75rem;
+    }
+    .menu {
+      flex: 1;
+    }
+    .sound {
+      flex: none;
+      display: grid;
+      place-items: center;
+      padding: 0 0.6rem;
     }
     .interventions {
       margin-top: 0.5rem;
@@ -98,6 +123,7 @@ import { GameSession } from './game-session';
 })
 export class GameControls {
   protected readonly session = inject(GameSession);
+  protected readonly sound = inject(SoundPrefs);
   private readonly ticker = inject(Ticker);
   private readonly injector = inject(Injector);
   protected readonly t = inject(I18n).t;

@@ -48,12 +48,12 @@ function emptyRound(round: number, playerIds: readonly PlayerId[]): RoundStats {
   };
 }
 
-export function createStats(playerIds: readonly PlayerId[], startBankMs: number, atMs: number): GameStats {
+export function createStats(playerIds: readonly PlayerId[], startBankMs: (id: PlayerId) => number, atMs: number): GameStats {
   return {
     startedAtMs: atMs,
     agendaUnlockedRound: null,
     pauseCount: 0,
-    minBankMs: Object.fromEntries(playerIds.map((id) => [id, startBankMs])),
+    minBankMs: Object.fromEntries(playerIds.map((id) => [id, startBankMs(id)])),
     rounds: [emptyRound(1, playerIds)],
   };
 }

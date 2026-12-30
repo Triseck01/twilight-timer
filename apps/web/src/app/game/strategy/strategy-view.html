@@ -2,6 +2,7 @@
   <section
     class="picker"
     data-testid="picker"
+    [class.pulse]="pulse() === 'player'"
     [attr.aria-label]="t('strategy.picker')"
     [style.--player-color]="colorHex(p.color)"
     [style.--player-edge]="colorEdge(p.color)"

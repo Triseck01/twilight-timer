@@ -4,6 +4,8 @@ import {
   maxPlayers,
   movePlayer,
   removePlayer,
+  resetBankOverrides,
+  setBankOverride,
   setPlayer,
   setVariant,
   step2Problems,
@@ -83,5 +85,35 @@ describe('Entwurf „Neues Spiel“', () => {
     expect(setup.players.map((p) => p.id)).toEqual(['p1', 'p2', 'p3']);
     expect(setup.speakerId).toBeUndefined();
     expect(setup.variants).toEqual(d.variants);
+  });
+});
+
+describe('Entwurf: individuelle Startbank (M8-B B3, B4)', () => {
+  it('ohne Abweichung: kein startBankSec im Setup', () => {
+    expect(emptyDraft().bankOverrides).toEqual({});
+    expect('startBankSec' in toSetup(filled(3))).toBe(false);
+  });
+
+  it('Abweichungen landen je Spieler-ID im Setup (Sitzreihenfolge → p1, p2, …)', () => {
+    let d = filled(4);
+    d = setBankOverride(d, d.players[1]!.key, 2130);
+    d = setBankOverride(d, d.players[3]!.key, 0);
+    expect(toSetup(d).startBankSec).toEqual({ p2: 2130, p4: 0 });
+  });
+
+  it('folgt dem Spieler beim Verschieben; entfernte Spieler fallen heraus', () => {
+    let d = filled(4);
+    const key = d.players[3]!.key;
+    d = setBankOverride(d, key, 600);
+    d = movePlayer(d, key, -1); // jetzt Position 3
+    expect(toSetup(d).startBankSec).toEqual({ p3: 600 });
+    d = removePlayer(d, key);
+    expect('startBankSec' in toSetup(d)).toBe(false);
+  });
+
+  it('„Alle auf Standard“ entfernt alle Abweichungen', () => {
+    let d = filled(3);
+    d = setBankOverride(d, d.players[0]!.key, 100);
+    expect(resetBankOverrides(d).bankOverrides).toEqual({});
   });
 });

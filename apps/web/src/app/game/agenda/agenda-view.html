@@ -58,7 +58,7 @@
     }
   }
   @case ('agendaDiscussion') {
-    <section class="panel discussion">
+    <section class="panel discussion" [class.pulse]="pulse() === 'panel'">
       <div class="discussion-head">
         <h2 data-testid="discussion-title">{{ t('agenda.discussion') }}</h2>
         <p class="hint">{{ t('agenda.discussionHint', { n: agenda() }) }}</p>
@@ -68,7 +68,7 @@
   }
   @case ('vote') {
     @if (vote(); as v) {
-      <section class="voter" [style.--player-color]="colorHex(v.voter.color)" [style.--player-edge]="colorEdge(v.voter.color)">
+      <section class="voter" [class.pulse]="pulse() === 'player'" [style.--player-color]="colorHex(v.voter.color)" [style.--player-edge]="colorEdge(v.voter.color)">
         <div class="who">
           <app-faction-badge data-testid="voter-logo" [factionId]="v.voter.factionId" [size]="96" />
           <div class="who-text">

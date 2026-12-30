@@ -5,6 +5,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { colorEdge, colorHex } from '../../core/player-color';
 import { Ticker } from '../../core/ticker';
 import { BankLine } from '../bank-line';
+import { Warnings } from '../warnings';
 import { Countdown } from '../countdown';
 import { GameSession } from '../game-session';
 
@@ -22,6 +23,8 @@ export class StrategyView {
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly t = this.i18n.t;
+  /** Warnung der laufenden Uhr (M8 W1). */
+  protected readonly pulse = inject(Warnings).pulse;
   protected readonly colorHex = colorHex;
   protected readonly colorEdge = colorEdge;
 

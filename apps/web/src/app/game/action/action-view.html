@@ -26,7 +26,7 @@
 </section>
 
 @if (turn(); as tu) {
-  <section class="active" [style.--player-color]="colorHex(tu.player.color)" [style.--player-edge]="colorEdge(tu.player.color)">
+  <section class="active" [class.pulse]="pulse() === 'player'" [style.--player-color]="colorHex(tu.player.color)" [style.--player-edge]="colorEdge(tu.player.color)">
     <div class="who">
       <app-faction-badge data-testid="active-logo" [factionId]="tu.player.factionId" [size]="96" />
       <div class="who-text">
