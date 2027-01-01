@@ -40,6 +40,13 @@ html {
   touch-action: manipulation;
 }
 
+/* Eingabefelder: Standardverhalten, sonst erscheint in der installierten App teils keine Tastatur (Z3). */
+input,
+select,
+textarea {
+  touch-action: auto;
+}
+
 body {
   font-size: 1rem;
 }

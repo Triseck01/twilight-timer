@@ -384,5 +384,7 @@ Entscheidungen des Nutzers: 18 Töne aus der Probe-Seite (Favoriten Brücken-Glo
 | T3 | Ton gilt je Spiel: wird mit dem Spiel gespeichert, beim Fortsetzen wieder dieser Ton; alte Spielstände → Standard |
 | T4 | Im Spiel: „Eingriffe → Warnton“ mit Liste; Antippen hört probe und wählt; Uhr steht wie bei allen Eingriffen |
 | T5 | Einstellungen: Warntöne an/aus (Gerät) und Standardton für neue Spiele; gespeicherter alter Ton → Brücken-Glocke, an/aus bleibt erhalten |
-| Z1 | Doppeltippen zoomt nirgends (`touch-action: manipulation`); Zwei-Finger-Zoom bleibt möglich (Barrierefreiheit, axe) |
+| Z1 | Doppeltippen zoomt nirgends (`touch-action: manipulation`); im Safari-Tab bleibt Zwei-Finger-Zoom möglich (Barrierefreiheit, axe) |
+| Z2 | Installierte App (vom Homescreen, `display-mode: standalone`): Zoom ganz aus – Viewport nicht skalierbar, Zoomgesten abgefangen (Entscheidung des Nutzers 2027-01-01, nach Test am iPad: `touch-action` allein reichte dort nicht) |
+| Z3 | Eingabefelder (Text, Auswahl) behalten `touch-action: auto`, damit die Tastatur erscheint |
 | T6 | DE/EN, axe; Unit- und Browser-Tests |

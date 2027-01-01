@@ -72,9 +72,31 @@ test('Doppeltippen zoomt auch in der Spielansicht nicht: jedes Element hat touch
   await createGame(page, 5);
   const values = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('body, body *')]
-      .filter((e) => e.getClientRects().length > 0)
+      .filter((e) => e.getClientRects().length > 0 && !e.matches('input, select, textarea'))
       .map((e) => getComputedStyle(e).touchAction)
       .filter((v) => v !== 'manipulation'),
   );
   expect(values, 'Elemente ohne touch-action: manipulation').toEqual([]);
+});
+
+test('Eingabefelder behalten touch-action auto, damit die Tastatur erscheint (Z3)', async ({ page }) => {
+  await page.goto('./neues-spiel');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  const input = page.getByTestId('player-row').first().getByRole('textbox');
+  expect(await input.evaluate((e) => getComputedStyle(e).touchAction)).toBe('auto');
+});
+
+test('Installierte App (standalone): Zoom ganz aus (Z2)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = (q: string) =>
+      q === '(display-mode: standalone)' ? ({ ...original(q), matches: true, media: q } as MediaQueryList) : original(q);
+  });
+  await page.goto('./');
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /maximum-scale=1.*user-scalable=no/);
+});
+
+test('Safari-Tab: Viewport bleibt skalierbar (Z1)', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
 });

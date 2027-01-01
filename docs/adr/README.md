@@ -15,3 +15,4 @@
 | [0009](0009-startbank-je-spieler.md) | Startbank je Spieler (Ausnahme von Anker 5) | angenommen (Nutzer) |
 | [0010](0010-warnungen-und-toene.md) | Warnungen aus der Domain, Töne im Browser erzeugt | angenommen |
 | [0011](0011-warnton-je-spiel.md) | Warnton je Spiel, gespeichert neben dem Spielstand | angenommen (Nutzer) |
+| [0012](0012-zoom-in-installierter-app-aus.md) | Zoom in der installierten App ganz aus | angenommen (Nutzer) |
