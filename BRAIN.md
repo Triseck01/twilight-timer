@@ -108,7 +108,7 @@
 ## Bildschirmgröße und Töne (M8-S/M8-T)
 - Grundgröße: `clamp(14px, min(18px − (834px − 100dvh)·0,028, 100vw·18/1194), 18px)` in `styles.scss`. Rein proportional zur Höhe reichte nicht (iPad mini 744 px: 11 px Scrollen), weil Rahmen/Abstände teils in px sind.
 - Logos skalieren über `FactionBadge` (`size` = px bei 18 px → `size/18 rem`). Layout-Tests laufen auf fünf Größen (`SIZES` in `e2e/landscape.e2e.ts`); Messungen in rem brauchen Toleranz (15,99 statt 16).
-- Doppeltipp-Zoom aus per `touch-action: manipulation` auf `html`; `user-scalable=no` wäre ein axe-Verstoß und wird von iOS ignoriert.
+- Doppeltipp-Zoom aus per `touch-action: manipulation` auf **allen** Elementen (`*`): nicht vererbt, Safari wertet es nur bis zum nächsten Scrollbereich aus – nur auf `html` zoomte es am iPad weiter (2027-01-01). `user-scalable=no` wäre ein axe-Verstoß und wird von iOS ignoriert.
 - 18 Töne in `core/tones.ts` (von der Probe-Seite übernommen, Artefakt „Twilight Timer Tonproben“); Ton je Spiel → ADR 0011.
 
 ## Veröffentlichung

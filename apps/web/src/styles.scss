@@ -28,6 +28,15 @@ body {
 html {
   /* Höhe: je Pixel unter 834 rund 0,028 px weniger (744 px hoch → ~15,5 px); Breite: anteilig zu 1194 px. */
   font-size: clamp(14px, min(calc(18px - (834px - 100dvh) * 0.028), calc(100vw * 18 / 1194)), 18px);
+}
+
+/*
+ * Kein Doppeltipp-Zoom (M8-T Z1): `touch-action` wird nicht vererbt, und Safari wertet es nur bis zum nächsten
+ * Scrollbereich aus – deshalb auf allen Elementen. Zwei-Finger-Zoom und Scrollen bleiben erlaubt.
+ */
+*,
+*::before,
+*::after {
   touch-action: manipulation;
 }
 

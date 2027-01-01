@@ -67,3 +67,14 @@ test('Doppeltippen zoomt nicht, Zwei-Finger-Zoom bleibt erlaubt (Z1)', async ({ 
   const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
   expect(viewport).not.toMatch(/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\D|$)/);
 });
+
+test('Doppeltippen zoomt auch in der Spielansicht nicht: jedes Element hat touch-action manipulation (Z1)', async ({ page }) => {
+  await createGame(page, 5);
+  const values = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('body, body *')]
+      .filter((e) => e.getClientRects().length > 0)
+      .map((e) => getComputedStyle(e).touchAction)
+      .filter((v) => v !== 'manipulation'),
+  );
+  expect(values, 'Elemente ohne touch-action: manipulation').toEqual([]);
+});
