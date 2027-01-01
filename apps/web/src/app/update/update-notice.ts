@@ -16,7 +16,7 @@ import { RELOAD_PAGE } from './reload-page';
   styles: `
     .notice {
       position: fixed;
-      inset: auto 1rem 1rem auto;
+      inset: auto calc(1rem + var(--safe-right)) calc(1rem + var(--safe-bottom)) auto;
       padding: 0.75rem 1.25rem;
       border: 0;
       border-radius: 0.5rem;

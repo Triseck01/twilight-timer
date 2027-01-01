@@ -58,6 +58,7 @@ test('AC5: Produktions-Build erzeugt ngsw.json, Service Worker und Manifest; Bas
 });
 
 test('AC7: Build-Version aus BUILD_VERSION steckt im Bundle', () => {
-  const main = readdirSync(browser).find((f) => /^main-.*\.js$/.test(f));
-  assert.ok(readFileSync(join(browser, main), 'utf8').includes(VERSION));
+  // Seit M8-A steht die Version auf Start- und Einstellungsseite (nachgeladene Dateien), nicht mehr in main-*.js.
+  const js = readdirSync(browser).filter((f) => f.endsWith('.js'));
+  assert.ok(js.some((f) => readFileSync(join(browser, f), 'utf8').includes(VERSION)));
 });

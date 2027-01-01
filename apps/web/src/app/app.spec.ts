@@ -18,11 +18,10 @@ describe('App', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('router-outlet')).not.toBeNull();
   });
 
-  it('zeigt die Build-Version (in Tests: "dev")', async () => {
+  it('keine schwebende Versionsanzeige mehr auf jeder Seite (M8-A A3)', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('[data-testid="build-version"]')?.textContent?.trim()).toBe('dev');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="build-version"]')).toBeNull();
   });
 
   it('bindet den Update-Hinweis ein', async () => {

@@ -141,3 +141,13 @@ describe('SettingsPage: Warntöne (M8 W4, W5)', () => {
     expect(play).toHaveBeenCalledWith('choir');
   });
 });
+
+describe('SettingsPage: Versionsanzeige (M8-A A3)', () => {
+  it('am Seitenende', async () => {
+    TestBed.configureTestingModule({ imports: [SettingsPage], providers: [provideRouter([]), { provide: STORAGE, useValue: null }] });
+    const fixture = TestBed.createComponent(SettingsPage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('footer [data-testid="build-version"]')?.textContent?.trim()).toBe('dev');
+  });
+});

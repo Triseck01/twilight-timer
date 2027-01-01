@@ -4,11 +4,12 @@ import { GameRepository } from '../core/game-repository';
 import { I18n } from '../core/i18n/i18n';
 import type { MessageKey } from '../core/i18n/messages';
 import { GameSession } from '../game/game-session';
+import { VersionFooter } from '../core/version-footer';
 
 /** Startbildschirm (M2/E1, M3-H): Neues Spiel, ggf. Spiel fortsetzen, Einstellungen. */
 @Component({
   selector: 'app-start-page',
-  imports: [RouterLink],
+  imports: [RouterLink, VersionFooter],
   template: `
     <main class="page start">
       <img src="icons/icon-192.png" alt="" width="96" height="96" />
@@ -29,6 +30,7 @@ import { GameSession } from '../game/game-session';
         <a routerLink="/einstellungen" class="button secondary">{{ t('start.settings') }}</a>
       </nav>
       <p class="notice">{{ t('start.notice') }}</p>
+      <app-version-footer />
     </main>
   `,
   styles: `

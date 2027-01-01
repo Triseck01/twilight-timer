@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { choose, createGame, expectNoA11yViolations, fillPlayer, playThroughActionPhase, withoutAnnouncement, type TestPlayer } from './fixtures';
+import { choose, createGame, expectNoA11yViolations, fillPlayer, playThroughActionPhase, SAFE_AREA, simulateSafeArea, withoutAnnouncement, type TestPlayer } from './fixtures';
 
 /**
  * M7-UI: Das iPad quer wird ausgenutzt (U1–U8). Gemessen in CSS-Pixeln (iPad Pro 11 quer: 1194 × 834).
@@ -7,8 +7,14 @@ import { choose, createGame, expectNoA11yViolations, fillPlayer, playThroughActi
  */
 async function expectLandscapeUsed(page: Page, logo: string | null) {
   if (logo) await expect(page.locator(logo)).toBeVisible();
-  const m = await page.evaluate((logoSel) => {
+  const m = await page.evaluate(([logoSel, safe]) => {
     const main = document.querySelector('main.main')!;
+    // Der Seitenrahmen (.layout) reicht absichtlich bis an den Rand (Hintergrund, A1) – gemessen wird der Inhalt darin.
+    const visible = [...document.querySelectorAll('app-game-page .layout *')].filter(
+      (e) => e.getClientRects().length > 0 && !e.closest('[role="dialog"]') && getComputedStyle(e).position !== 'fixed',
+    );
+    const top = Math.min(...visible.map((e) => e.getBoundingClientRect().top));
+    const lowest = Math.max(...visible.map((e) => e.getBoundingClientRect().bottom));
     const bottoms = [...main.querySelectorAll('*')]
       // nur sichtbarer Inhalt: Elemente ohne Kinder oder mit Rahmen (gestreckte Hüllen zählen nicht)
       .filter((e) => e.getClientRects().length > 0 && !e.closest('[role="dialog"]'))
@@ -27,13 +33,18 @@ async function expectLandscapeUsed(page: Page, logo: string | null) {
       rem,
       overflow,
       scroll: document.documentElement.scrollHeight - window.innerHeight,
-      gap: window.innerHeight - Math.max(...bottoms),
+      gap: window.innerHeight - safe.bottom - Math.max(...bottoms),
+      top,
+      lowest,
       clock: big ? parseFloat(getComputedStyle(big).fontSize) / rem : null,
       logo: logoSel ? (document.querySelector(logoSel)?.getBoundingClientRect().width ?? 0) : null,
       clipped: clipped.map((e) => e.textContent?.trim()),
     };
-  }, logo);
+  }, [logo, SAFE_AREA] as const);
   expect(m.scroll, 'kein Scrollen').toBeLessThanOrEqual(0);
+  // M8-A A1: nichts unter Statusleiste oder Home-Balken
+  expect(m.top, 'nichts unter der Statusleiste (A1)').toBeGreaterThanOrEqual(SAFE_AREA.top);
+  expect(m.lowest, 'nichts unter dem Home-Balken (A1)').toBeLessThanOrEqual(await page.evaluate(() => window.innerHeight) - SAFE_AREA.bottom);
   expect(m.gap, 'kein leerer Streifen unten (U1)').toBeLessThanOrEqual(56);
   if (m.clock !== null) expect(m.clock, 'Uhr ≥ 16 rem (U3)').toBeGreaterThanOrEqual(15.99); // krumme Grundgröße → Rundung
   // M8-S S3: Logo wächst mit der Grundgröße (96 px bei 18 px).
@@ -63,8 +74,9 @@ for (const size of SIZES) test(`${size.width}×${size.height}: Grundgröße pass
   if (size.height < 834) expect(rem).toBeLessThan(18);
 });
 
-for (const size of SIZES) test(`${size.width}×${size.height}: alle Phasen nutzen den Platz, große Logos, Logos in Leisten und „Als Nächstes“ (U1–U6, U8, S2)`, async ({ page }) => {
+for (const size of SIZES) test(`${size.width}×${size.height} mit Statusleiste: alle Phasen nutzen den Platz, große Logos, Logos in Leisten und „Als Nächstes“ (U1–U6, U8, S2, A1, A2)`, async ({ page }) => {
   await page.setViewportSize(size);
+  await simulateSafeArea(page);
   await createGame(page, 5);
   await expect(page.getByTestId('next-picker')).toBeInViewport({ ratio: 1 });
   await expectLandscapeUsed(page, '[data-testid="picker-logo"] img');
@@ -111,8 +123,9 @@ const EIGHT: readonly TestPlayer[] = [
   { name: 'Hanne', color: 'Neonorange', search: 'hacan', faction: 'The Emirates of Hacan' },
 ];
 
-for (const size of [SIZES[0]!, SIZES[3]!]) test(`${size.width}×${size.height}: 8 Spieler mit langen Volksnamen: nichts abgeschnitten, kein Scrollen (U8, S2)`, async ({ page }) => {
+for (const size of [SIZES[0]!, SIZES[3]!]) test(`${size.width}×${size.height} mit Statusleiste: 8 Spieler mit langen Volksnamen: nichts abgeschnitten, kein Scrollen (U8, S2, A2)`, async ({ page }) => {
   await page.setViewportSize(size);
+  await simulateSafeArea(page);
   await withoutAnnouncement(page);
   await page.goto('./neues-spiel');
   await page.getByRole('button', { name: 'Weiter' }).click();

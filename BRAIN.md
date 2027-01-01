@@ -111,6 +111,10 @@
 - Doppeltipp-Zoom aus per `touch-action: manipulation` auf **allen** Elementen (`*`): nicht vererbt, Safari wertet es nur bis zum nächsten Scrollbereich aus – nur auf `html` zoomte es am iPad weiter (2027-01-01). Auch das reichte in der **installierten** App nicht → dort Viewport-Sperre + Gesten abfangen (ADR 0012, `core/zoom-lock.ts`); Eingabefelder `touch-action: auto` (Tastatur). Standalone im Browser-Test per Init-Skript (`matchMedia` überschreiben) nachstellen.
 - 18 Töne in `core/tones.ts` (von der Probe-Seite übernommen, Artefakt „Twilight Timer Tonproben“); Ton je Spiel → ADR 0011.
 
+## Sicherer Bereich (M8-A)
+- Statusleiste `black-translucent` + `viewport-fit=cover` → App zeichnet bis unter Uhrzeit/Akku. Ränder nur über `--safe-top/-right/-bottom/-left` (aus `env(safe-area-inset-*)`, `styles.scss`); Skalierung rechnet mit `--safe-height`. Browser-Tests stellen die Ränder per `simulateSafeArea` nach (24/20 px) – ohne das waren die Layout-Tests grün, das iPad scrollte trotzdem.
+- Versionsanzeige nur noch in `VersionFooter` (Start, Einstellungen) → steckt in nachgeladenen Dateien; Live-Prüfung der Version daher über alle `*.js`, nicht nur `main-*.js`.
+
 ## Veröffentlichung
 - GitHub Pages brach am 2026-11-06 mehrfach mit „Deployment cancelled“ ab (Statusseite grün); Neustart nur des Deploy-Jobs half nicht sofort. Vor jedem Neustart doppelte Pages-Artefakte des Laufs löschen. CI ist per „Run workflow“ (workflow_dispatch) manuell startbar.
 - macOS hat kein `timeout`-Kommando → Überwachen per Schleife mit `sleep`.

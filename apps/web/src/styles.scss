@@ -10,6 +10,11 @@
   --tt-accent-fg: #0f1115;
   --tt-focus: #7fb0ff;
   --tt-danger: #ff6b5a;
+  /* Sicherer Bereich (M8-A): Statusleiste, Home-Balken, Ränder. Tests setzen die Variablen direkt. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 html,
@@ -26,8 +31,19 @@ body {
  * Doppeltippen zoomt nicht (M8-T Z1); Zwei-Finger-Zoom bleibt möglich (Barrierefreiheit).
  */
 html {
-  /* Höhe: je Pixel unter 834 rund 0,028 px weniger (744 px hoch → ~15,5 px); Breite: anteilig zu 1194 px. */
-  font-size: clamp(14px, min(calc(18px - (834px - 100dvh) * 0.028), calc(100vw * 18 / 1194)), 18px);
+  /*
+   * Gerechnet wird mit dem sicheren Bereich (M8-A A2), nicht mit der ganzen Bildschirmhöhe.
+   * Höhe: je Pixel unter 834 rund 0,028 px weniger (744 px hoch → ~15,5 px); Breite: anteilig zu 1194 px.
+   */
+  --safe-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  --safe-width: calc(100vw - var(--safe-left) - var(--safe-right));
+  font-size: clamp(14px, min(calc(18px - (834px - var(--safe-height)) * 0.028), calc(var(--safe-width) * 18 / 1194)), 18px);
+  /* Kein Nachfedern beim Wischen (M8-A A4). */
+  overscroll-behavior: none;
+}
+
+body {
+  overscroll-behavior: none;
 }
 
 /*
@@ -55,8 +71,8 @@ body {
   box-sizing: border-box;
   max-width: 64rem;
   margin: 0 auto;
-  padding: calc(1rem + env(safe-area-inset-top)) calc(1.5rem + env(safe-area-inset-right)) 3rem
-    calc(1.5rem + env(safe-area-inset-left));
+  padding: calc(1rem + var(--safe-top)) calc(1.5rem + var(--safe-right)) calc(3rem + var(--safe-bottom))
+    calc(1.5rem + var(--safe-left));
 }
 
 h1 {

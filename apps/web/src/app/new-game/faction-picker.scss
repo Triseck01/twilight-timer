@@ -1,6 +1,6 @@
 .picker {
   position: fixed;
-  inset: 2rem;
+  inset: calc(2rem + var(--safe-top)) calc(2rem + var(--safe-right)) calc(2rem + var(--safe-bottom)) calc(2rem + var(--safe-left));
   z-index: 10;
   display: grid;
   grid-template-rows: auto 1fr;

@@ -13,7 +13,6 @@ import { UpdateNotice } from './update/update-notice';
   styleUrl: './app.scss',
 })
 export class App {
-  protected readonly buildVersion = BUILD_VERSION;
   protected readonly t = inject(I18n).t;
   protected readonly storageError = inject(GameSession).storageError;
 

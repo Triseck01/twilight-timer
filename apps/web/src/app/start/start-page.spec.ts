@@ -57,4 +57,11 @@ describe('StartPage (E1, H3, H4)', () => {
     const { el } = await render();
     expect(el.querySelector('a[href="/spiele"]')?.textContent).toContain('Gespeicherte Spiele');
   });
+
+  it('Versionsanzeige am Seitenende, im Seitenfluss (M8-A A3)', async () => {
+    const { el } = await render();
+    const version = el.querySelector('[data-testid="build-version"]');
+    expect(version?.textContent?.trim()).toBe('dev');
+    expect(el.querySelector('footer')?.contains(version!)).toBe(true);
+  });
 });

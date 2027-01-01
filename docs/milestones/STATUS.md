@@ -2,7 +2,7 @@
 
 > **Zweck:** Aktueller Meilenstein, Akzeptanzkriterien und Freigaben des Nutzers. Änderungen nur mit Bestätigung des Nutzers.
 
-**Aktuell:** M8-S + M8-T (Bildschirmgröße, Töne je Spiel, kein Doppeltipp-Zoom)
+**Aktuell:** M8-A (sicherer Bereich), Abnahme M8/M8-B/M8-S/M8-T am iPad
 **Als Nächstes:** M8-W – Display wachhalten (Wake Lock), danach M9
 
 | Meilenstein | Kriterien freigegeben | Abnahme |
@@ -388,3 +388,14 @@ Entscheidungen des Nutzers: 18 Töne aus der Probe-Seite (Favoriten Brücken-Glo
 | Z2 | Installierte App (vom Homescreen, `display-mode: standalone`): Zoom ganz aus – Viewport nicht skalierbar, Zoomgesten abgefangen (Entscheidung des Nutzers 2027-01-01, nach Test am iPad: `touch-action` allein reichte dort nicht) |
 | Z3 | Eingabefelder (Text, Auswahl) behalten `touch-action: auto`, damit die Tastatur erscheint |
 | T6 | DE/EN, axe; Unit- und Browser-Tests |
+
+## M8-A – Sicherer Bereich (freigegeben 2027-01-01)
+
+Anlass (Test am iPad, installierte App): Statusleiste (Uhrzeit, Datum, Akku) ragt in den Inhalt, es wird gescrollt, Versionsanzeige schwebt über Elementen.
+
+| # | Kriterium |
+|---|---|
+| A1 | Alle Seiten zeichnen nur im sicheren Bereich: kein Inhalt unter Statusleiste, Home-Balken und seitlichen Rändern (Hintergrund darf durchgehen) |
+| A2 | Skalierung nutzt nur die Höhe des sicheren Bereichs; Spielansicht in allen Phasen ohne Scrollen – Tests mit nachgestellter Statusleiste (24 px oben) und Home-Balken (20 px unten) auf allen fünf iPad-Größen |
+| A3 | Versionsanzeige schwebt nicht mehr: nur am Seitenende von Startseite und Einstellungen, nicht in der Spielansicht |
+| A4 | Spielansicht federt beim Wischen nicht nach (kein Gummiband-Effekt) |

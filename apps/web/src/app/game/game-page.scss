@@ -4,8 +4,9 @@
   grid-template-columns: minmax(0, 1fr) 13rem;
   gap: 1.25rem;
   min-height: 100dvh;
-  padding: calc(0.75rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom))
-    calc(1rem + env(safe-area-inset-left));
+  /* Nur im sicheren Bereich zeichnen (M8-A A1); der Hintergrund geht unter Statusleiste und Home-Balken durch. */
+  padding: calc(0.75rem + var(--safe-top)) calc(1rem + var(--safe-right)) calc(0.75rem + var(--safe-bottom))
+    calc(1rem + var(--safe-left));
 }
 
 .main {

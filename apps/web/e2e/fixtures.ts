@@ -102,3 +102,19 @@ export async function playThroughActionPhase(page: Page): Promise<void> {
   }
   throw new Error('Aktionsphase endete nicht');
 }
+
+/**
+ * Stellt Statusleiste (oben) und Home-Balken (unten) des iPads nach (M8-A): Die App liest die Ränder über
+ * `--safe-*`-Variablen, die auf dem Gerät aus `env(safe-area-inset-*)` kommen; der Test-Browser hat keine.
+ */
+export const SAFE_AREA = { top: 24, bottom: 20 };
+export async function simulateSafeArea(page: Page): Promise<void> {
+  await page.addInitScript(({ top, bottom }) => {
+    const apply = () => {
+      document.documentElement.style.setProperty('--safe-top', `${top}px`);
+      document.documentElement.style.setProperty('--safe-bottom', `${bottom}px`);
+    };
+    if (document.documentElement) apply();
+    else document.addEventListener('DOMContentLoaded', apply);
+  }, SAFE_AREA);
+}

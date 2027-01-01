@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CONFIG_LIMITS, adjustConfig, formatDuration, parseDuration, presetConfig, updateConfig, type Lang, type PresetId } from '@twilight-timer/domain';
 import { I18n } from '../core/i18n/i18n';
+import { VersionFooter } from '../core/version-footer';
 import { colorEdge, colorHex } from '../core/player-color';
 import { SoundPrefs, TONES, type ToneId } from '../core/sound-prefs';
 import { TonePlayer } from '../core/tone-player';
@@ -24,7 +25,7 @@ const LANGUAGES: readonly { readonly id: Lang; readonly name: string }[] = [
 /** Einstellungen der Zeiten vor dem Anlegen eines Spiels (Konzept §4, §5.1). */
 @Component({
   selector: 'app-settings-page',
-  imports: [RouterLink],
+  imports: [RouterLink, VersionFooter],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })

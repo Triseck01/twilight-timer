@@ -100,3 +100,13 @@ test('Safari-Tab: Viewport bleibt skalierbar (Z1)', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
 });
+
+test('Versionsanzeige nur auf Start und Einstellungen, nicht im Spiel; kein Nachfedern im Spiel (A3, A4)', async ({ page }) => {
+  await page.goto('./');
+  const version = page.getByTestId('build-version');
+  await expect(version).toBeVisible();
+  expect(await version.evaluate((e) => getComputedStyle(e.closest('footer')!).position)).not.toBe('fixed');
+  await createGame(page, 3);
+  await expect(page.getByTestId('build-version')).toHaveCount(0);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('none');
+});
