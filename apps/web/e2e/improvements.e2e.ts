@@ -60,3 +60,10 @@ test('Bank in der Strategiephase unten links beim Wählenden (B1)', async ({ pag
   await choose(page, 5);
   await expect(page.getByTestId('picker').getByTestId('bank')).toHaveText('Bank 30:00');
 });
+
+test('Doppeltippen zoomt nicht, Zwei-Finger-Zoom bleibt erlaubt (Z1)', async ({ page }) => {
+  await page.goto('./');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).touchAction)).toBe('manipulation');
+  const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
+  expect(viewport).not.toMatch(/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\D|$)/);
+});

@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { at, fakeClock, gameProviders, startGame, toActionPhase, toAgendaIntro } from '../game-test-helpers';
 import type { GameSession } from '../game-session';
+import { TonePlayer } from '../../core/tone-player';
 import { InterventionsDialog } from './interventions-dialog';
 
 describe('InterventionsDialog (E1–E10)', () => {
@@ -31,7 +32,7 @@ describe('InterventionsDialog (E1–E10)', () => {
 
   it('Strategiephase: nur Mögliches (E10)', async () => {
     await render();
-    expect(items()).toEqual(['Sprecher ändern', 'Initiative-0-Token geben', 'Bank ±1 Minute', 'Spiel beenden']);
+    expect(items()).toEqual(['Sprecher ändern', 'Initiative-0-Token geben', 'Bank ±1 Minute', 'Warnton', 'Spiel beenden']);
   });
 
   it('Aktionsphase im Zug: alle Zug-Eingriffe', async () => {
@@ -45,6 +46,7 @@ describe('InterventionsDialog (E1–E10)', () => {
       'Strategiekarten tauschen',
       'Initiative-0-Token geben',
       'Bank ±1 Minute',
+      'Warnton',
       'Spiel beenden',
     ]);
   });
@@ -129,5 +131,29 @@ describe('InterventionsDialog (E1–E10)', () => {
     expect(items().length).toBeGreaterThan(0);
     await click('Schließen');
     expect(done).toHaveBeenCalled();
+  });
+});
+
+describe('InterventionsDialog: Warnton (M8-T T4)', () => {
+  it('Liste der Töne; Antippen hört probe und wählt für dieses Spiel, Fenster bleibt offen', async () => {
+    localStorage.clear();
+    const play = vi.fn();
+    TestBed.configureTestingModule({ providers: [...gameProviders(), { provide: TonePlayer, useValue: { play } }] });
+    const session = startGame();
+    const fixture = TestBed.createComponent(InterventionsDialog);
+    const el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    const btn = (name: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)!;
+
+    btn('Warnton').click();
+    await fixture.whenStable();
+    expect(btn('Brücken-Glocke').getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelectorAll('.content button[aria-pressed]')).toHaveLength(18);
+    btn('Hyperraumsprung').click();
+    await fixture.whenStable();
+    expect(play).toHaveBeenCalledWith('jump');
+    expect(session.tone()).toBe('jump');
+    expect(btn('Hyperraumsprung').getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('h2')?.textContent).toBe('Warnton');
   });
 });

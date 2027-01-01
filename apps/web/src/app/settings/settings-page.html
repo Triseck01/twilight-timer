@@ -122,7 +122,8 @@
       <input type="checkbox" name="soundEnabled" [checked]="sound.enabled()" (change)="sound.setEnabled($any($event.target).checked)" />
       {{ t('settings.soundEnabled') }}
     </label>
-    <div class="tones" role="group" [attr.aria-label]="t('settings.tone')">
+    <p id="tone-title" class="tone-title">{{ t('settings.tone') }}</p>
+    <div class="tones" role="group" aria-labelledby="tone-title">
       @for (tone of tones; track tone) {
         <button type="button" class="choice" [attr.aria-pressed]="sound.tone() === tone" (click)="sound.setTone(tone)">{{ toneLabel(tone) }}</button>
       }

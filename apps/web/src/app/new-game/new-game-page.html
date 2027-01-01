@@ -160,6 +160,15 @@
           <dt>{{ t('newGame.startBank') }}</dt>
           <dd data-testid="start-bank">{{ startBankText() }}</dd>
         </dl>
+        <div class="tone-row">
+          <label for="tone">{{ t('newGame.tone') }}</label>
+          <select id="tone" name="tone" (change)="selectTone($any($event.target).value)">
+            @for (id of tones; track id) {
+              <option [value]="id" [selected]="id === tone()">{{ toneLabel(id) }}</option>
+            }
+          </select>
+          <button type="button" class="secondary" (click)="previewTone()">{{ t('settings.preview') }}</button>
+        </div>
         <p><a routerLink="/einstellungen" [queryParams]="{ von: 'neues-spiel' }">{{ t('newGame.changeTimes') }}</a></p>
       </div>
       @if (startError(); as error) {

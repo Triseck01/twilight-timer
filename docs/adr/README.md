@@ -14,3 +14,4 @@
 | [0008](0008-uhren-anhalten-bei-eingriffen.md) | Uhren anhalten, solange „Eingriffe“ offen ist – ohne Pause | angenommen (Nutzer) |
 | [0009](0009-startbank-je-spieler.md) | Startbank je Spieler (Ausnahme von Anker 5) | angenommen (Nutzer) |
 | [0010](0010-warnungen-und-toene.md) | Warnungen aus der Domain, Töne im Browser erzeugt | angenommen |
+| [0011](0011-warnton-je-spiel.md) | Warnton je Spiel, gespeichert neben dem Spielstand | angenommen (Nutzer) |

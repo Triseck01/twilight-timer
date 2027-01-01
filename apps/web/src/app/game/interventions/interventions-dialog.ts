@@ -3,9 +3,11 @@ import { cardLabel, formatDuration, type Player } from '@twilight-timer/domain';
 import { I18n } from '../../core/i18n/i18n';
 import type { MessageKey } from '../../core/i18n/messages';
 import { colorEdge, colorHex } from '../../core/player-color';
+import { TONES, type ToneId } from '../../core/sound-prefs';
+import { TonePlayer } from '../../core/tone-player';
 import { GameSession, type EventInput } from '../game-session';
 
-type Kind = 'speaker' | 'active' | 'skip' | 'extra' | 'swap' | 'zero' | 'reverse' | 'bank' | 'end';
+type Kind = 'speaker' | 'active' | 'skip' | 'extra' | 'swap' | 'zero' | 'reverse' | 'bank' | 'tone' | 'end';
 
 /** Manuelle Eingriffe (M6, Konzept §5.4): nur in der Phase Mögliches; jeder Eingriff ist ein Undo-Schritt. */
 @Component({
@@ -44,6 +46,7 @@ export class InterventionsDialog {
       (g.phase === 'strategy' || g.phase === 'action') && 'zero',
       reverse && 'reverse',
       'bank',
+      'tone',
       'end',
     ];
     return list.filter((k): k is Kind => k !== false);
@@ -65,6 +68,20 @@ export class InterventionsDialog {
         return { number: c.number, owner, label: `${c.number} · ${cardLabel(c.number, lang)} – ${owner.name}` };
       });
   });
+
+  // --- Warnton je Spiel (M8-T T4): Antippen spielt und wählt, Fenster bleibt offen ---------
+  private readonly tonePlayer = inject(TonePlayer);
+  protected readonly tones = TONES;
+  protected readonly tone = this.session.tone;
+
+  protected toneLabel(id: ToneId): string {
+    return this.t(`tone.${id}` as MessageKey);
+  }
+
+  protected chooseTone(id: ToneId): void {
+    this.session.setTone(id);
+    this.tonePlayer.play(id);
+  }
 
   protected label(k: Kind): string {
     return this.t(`iv.${k}` as MessageKey);

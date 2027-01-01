@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { clockView, DEFAULT_CONFIG } from '@twilight-timer/domain';
+import { SoundPrefs } from '../core/sound-prefs';
+import { STORAGE } from '../core/storage';
 import { Ticker } from '../core/ticker';
 import { memoryStorage } from '../core/memory-storage';
 import { FIVE, fakeClock, gameProviders, startGame } from './game-test-helpers';
@@ -180,5 +182,50 @@ describe('GameSession: Uhren anhalten, solange „Eingriffe“ offen ist (M7-V E
     expect(TestBed.inject(Ticker).now()).toBe(20_000);
     session.release();
     expect(session.game()!.pause).toEqual({ since: 0 });
+  });
+});
+
+describe('GameSession: Warnton je Spiel (M8-T T3)', () => {
+  let storage: ReturnType<typeof memoryStorage>;
+  beforeEach(() => {
+    storage = memoryStorage();
+    TestBed.configureTestingModule({ providers: [...gameProviders(storage), { provide: STORAGE, useValue: memoryStorage() }] });
+  });
+
+  it('neues Spiel übernimmt den Standardton; ohne Angabe Brücken-Glocke', () => {
+    expect(startGame().tone()).toBe('bridge');
+  });
+
+  it('start mit Ton; setTone speichert je Spiel und merkt ihn als Standard für neue Spiele', () => {
+    const session = TestBed.inject(GameSession);
+    session.start(FIVE, DEFAULT_CONFIG, 0, 'relic');
+    expect(session.tone()).toBe('relic');
+    session.setTone('nekro');
+    expect(session.tone()).toBe('nekro');
+    expect(TestBed.inject(SoundPrefs).tone()).toBe('nekro');
+  });
+
+  it('Fortsetzen lädt den Ton des Spiels; anderes Spiel behält seinen eigenen', () => {
+    const session = TestBed.inject(GameSession);
+    session.start(FIVE, DEFAULT_CONFIG, 0, 'drum');
+    const first = session.id()!;
+    session.start(FIVE, DEFAULT_CONFIG, 1000, 'choir');
+    session.loadGame(first);
+    expect(session.tone()).toBe('drum');
+  });
+
+  it('alter Spielstand ohne Ton → Standardton; Löschen entfernt den Ton', () => {
+    const session = TestBed.inject(GameSession);
+    session.start(FIVE, DEFAULT_CONFIG, 0, 'drum');
+    const id = session.id()!;
+    const key = `twilight-timer.tone.v1.${id}`;
+    expect(storage.getItem(key)).toBe('drum');
+    storage.removeItem(key);
+    TestBed.inject(SoundPrefs).setTone('holo');
+    session.loadGame(id);
+    expect(session.tone()).toBe('holo');
+    session.setTone('jump');
+    session.deleteGame(id);
+    expect(storage.getItem(key)).toBeNull();
   });
 });

@@ -82,3 +82,12 @@ p {
   justify-content: flex-end;
   gap: 0.75rem;
 }
+
+/* Warnton (M8-T T4): 18 Töne in drei Spalten */
+.list.tones {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.list.tones button {
+  min-height: 3rem;
+}

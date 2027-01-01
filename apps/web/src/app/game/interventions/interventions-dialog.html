@@ -32,6 +32,14 @@
             }
           </div>
         }
+        @case ('tone') {
+          <p>{{ t('iv.toneHint') }}</p>
+          <div class="list tones">
+            @for (id of tones; track id) {
+              <button type="button" class="choice" [attr.aria-pressed]="tone() === id" (click)="chooseTone(id)">{{ toneLabel(id) }}</button>
+            }
+          </div>
+        }
         @case ('skip') {
           <p>{{ t('iv.skipText', { name: activeName() }) }}</p>
           <button type="button" class="primary" (click)="confirm()">{{ t('iv.confirm') }}</button>

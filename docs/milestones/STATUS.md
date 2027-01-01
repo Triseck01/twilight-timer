@@ -2,7 +2,7 @@
 
 > **Zweck:** Aktueller Meilenstein, Akzeptanzkriterien und Freigaben des Nutzers. Änderungen nur mit Bestätigung des Nutzers.
 
-**Aktuell:** M8 + M8-B (Warnungen, Töne, individuelle Startbank)
+**Aktuell:** M8-S + M8-T (Bildschirmgröße, Töne je Spiel, kein Doppeltipp-Zoom)
 **Als Nächstes:** M8-W – Display wachhalten (Wake Lock), danach M9
 
 | Meilenstein | Kriterien freigegeben | Abnahme |
@@ -361,3 +361,28 @@ Entscheidungen des Nutzers: Schwellen wie unten; Ton auch bei 0:00; Standardton 
 | W6 | Warnlogik (Schwellen) rein in der Domain, mit gesteuerter Uhr getestet; Ton und Pulsieren in der Web-App |
 | W7 | DE/EN, axe; Browser-Tests: Pulsieren an den Schwellen, Stummschalten, Steuerleiste ohne Überlauf auf dem iPad quer |
 | W8 | Abnahme am iPad: Ton kommt, auch mit Stummschalter geprüft und bewertet |
+
+## M8-S – Anpassung an die Bildschirmgröße (freigegeben 2027-01-01)
+
+Anlass: „Als Nächstes“ auf dem iPad des Nutzers unten abgeschnitten. Entscheidung des Nutzers: an die Bildschirmgröße anpassen statt fest verkleinern; gilt auf allen Seiten.
+
+| # | Kriterium |
+|---|---|
+| S1 | Grundgröße passt sich der Bildschirmgröße an (alle Seiten): iPad Pro 11" quer (1194×834) unverändert 18 px; niedrigere/schmalere Bildschirme gleichmäßig kleiner (Uhr, Logos, Leisten, Knöpfe, Schrift); Untergrenze 14 px |
+| S2 | Spielansicht in allen Phasen: „Als Nächstes“ sichtbar, kein Scrollen, nichts abgeschnitten – Layout-Tests auf 1194×834, 1180×820, 1080×810, 1133×744 und 1180×750 (Safari mit Adressleiste) |
+| S3 | Logos skalieren mit; Mindestgrößen (Uhr ≥ 16 rem, Logo ≥ 96 px) auf dem iPad Pro unverändert, sonst anteilig |
+| S4 | Knöpfe bleiben gut treffbar (≥ ~44 px) |
+
+## M8-T – Töne je Spiel, kein Doppeltipp-Zoom (freigegeben 2027-01-01)
+
+Entscheidungen des Nutzers: 18 Töne aus der Probe-Seite (Favoriten Brücken-Glocke und Holo-Kommunikator, Runde 2 ohne die beiden Varianten, Runde 3); Standard Brücken-Glocke; Ton je Spiel; im Spiel über „Eingriffe → Warnton“ änderbar.
+
+| # | Kriterium |
+|---|---|
+| T1 | 18 Töne (im Browser erzeugt, wie auf der Probe-Seite): Brücken-Glocke, Holo-Kommunikator, Ratsglocke von Mecatol, Thron des Imperators, Archiv der Wächter, Wurmloch-Resonanz, Naalu-Gedankenruf, Hacan-Handelsruf, Kriegstrommel der Flotte, Imperiale Fanfare, Chor der Lazax, Kampfstation, Reaktorpuls, Hyperraumsprung, Sprungtor-Transponder, Relikt erwacht, Nekro-Signal, Riss der Fracture; die bisherigen fünf entfallen |
+| T2 | „Neues Spiel“ Schritt 3: Auswahl des Warntons mit Probehören; vorausgewählt der zuletzt genutzte (sonst Brücken-Glocke) |
+| T3 | Ton gilt je Spiel: wird mit dem Spiel gespeichert, beim Fortsetzen wieder dieser Ton; alte Spielstände → Standard |
+| T4 | Im Spiel: „Eingriffe → Warnton“ mit Liste; Antippen hört probe und wählt; Uhr steht wie bei allen Eingriffen |
+| T5 | Einstellungen: Warntöne an/aus (Gerät) und Standardton für neue Spiele; gespeicherter alter Ton → Brücken-Glocke, an/aus bleibt erhalten |
+| Z1 | Doppeltippen zoomt nirgends (`touch-action: manipulation`); Zwei-Finger-Zoom bleibt möglich (Barrierefreiheit, axe) |
+| T6 | DE/EN, axe; Unit- und Browser-Tests |

@@ -16,12 +16,15 @@ import {
   type TimeConfig,
 } from '@twilight-timer/domain';
 import { GAME_STORAGE, GameRepository, newGameId } from '../core/game-repository';
+import { isTone, SoundPrefs, type ToneId } from '../core/sound-prefs';
 import { NOW, Ticker } from '../core/ticker';
 
 /** Ereignis ohne Zeitstempel; den setzt die Sitzung beim Absenden. */
 export type EventInput = GameEvent extends infer E ? (E extends GameEvent ? Omit<E, 'atMs'> : never) : never;
 
 const ACTIVE_KEY = 'twilight-timer.active.v1';
+/** Warnton je Spiel (M8-T T3), getrennt vom Spielstand: reine Geräte-/Bedienfrage, kein Spielereignis. */
+const toneKey = (id: string) => `twilight-timer.tone.v1.${id}`;
 /** Ab dieser Abwesenheit wird das Spiel ab der letzten Aktivität pausiert (M7/P3, Entscheidung des Nutzers). */
 export const ABSENCE_MS = 5 * 60_000;
 const HEARTBEAT_MS = 5000;
@@ -31,6 +34,10 @@ const HEARTBEAT_MS = 5000;
 export class GameSession {
   private readonly clock = inject(NOW);
   private readonly ticker = inject(Ticker);
+  private readonly prefs = inject(SoundPrefs);
+  private readonly toneState = signal<ToneId>(this.prefs.tone());
+  /** Warnton des geladenen Spiels. */
+  readonly tone = this.toneState.asReadonly();
   /** Seit wann „Eingriffe“ offen ist (M7-V E1); solange gilt diese Zeit für Anzeige und Ereignisse. */
   private heldSince: number | null = null;
   /** Zeit für Ereignisse: eingefroren während `hold`, sonst die echte Zeit. */
@@ -74,14 +81,38 @@ export class GameSession {
   }
 
   /** Legt ein Spiel an und speichert es; die Konfiguration wird kopiert (Domain). */
-  start(setup: GameSetup, config: TimeConfig, atMs: number): Result<unknown> {
+  start(setup: GameSetup, config: TimeConfig, atMs: number, tone: ToneId = this.prefs.tone()): Result<unknown> {
     const result = createGame(setup, config, atMs);
     if (!result.ok) return result;
     this.gameId.set(newGameId(atMs));
     this.createdAt = atMs;
     this.setActive();
     this.commit(createHistory(result.value));
+    this.setTone(tone);
     return result;
+  }
+
+  /** Warnton für dieses Spiel; wird zugleich Standard für neue Spiele (M8-T T2–T4). */
+  setTone(tone: ToneId): void {
+    this.toneState.set(tone);
+    this.prefs.setTone(tone);
+    const id = this.gameId();
+    try {
+      if (id) this.storage?.setItem(toneKey(id), tone);
+    } catch {
+      // Speicher voll oder blockiert: Ton gilt für diese Sitzung.
+    }
+  }
+
+  /** Ton eines gespeicherten Spiels; alte Spiele ohne Ton → Standardton. */
+  private loadTone(id: string): void {
+    let saved: string | null;
+    try {
+      saved = this.storage?.getItem(toneKey(id)) ?? null;
+    } catch {
+      saved = null;
+    }
+    this.toneState.set(isTone(saved) ? saved : this.prefs.tone());
   }
 
   /** Lädt ein gespeichertes Spiel (Fortsetzen / Ergebnis ansehen). */
@@ -91,6 +122,7 @@ export class GameSession {
     this.gameId.set(id);
     this.createdAt = r.value.createdAt;
     this.history.set(r.value.history);
+    this.loadTone(id);
     this.setActive();
     this.checkAbsence();
     this.heartbeat();
@@ -107,6 +139,11 @@ export class GameSession {
 
   deleteGame(id: string): void {
     this.repo.remove(id);
+    try {
+      this.storage?.removeItem(toneKey(id));
+    } catch {
+      // ohne Speicher nichts zu tun
+    }
     if (this.gameId() === id) this.discardFromMemory();
   }
 
@@ -219,6 +256,7 @@ export class GameSession {
     this.gameId.set(id);
     this.createdAt = r.value.createdAt;
     this.history.set(r.value.history);
+    this.loadTone(id);
     this.checkAbsence();
   }
 

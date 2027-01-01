@@ -8,6 +8,8 @@ import { GameSession } from '../game/game-session';
 import { SettingsStore } from '../settings/settings-store';
 import { FactionBadge } from '../core/faction-badge';
 import { FactionPicker } from './faction-picker';
+import { isTone, TONES, type ToneId } from '../core/sound-prefs';
+import { TonePlayer } from '../core/tone-player';
 import { NewGameDraftStore } from './new-game-draft-store';
 import { addPlayer, maxPlayers, movePlayer, removePlayer, setPlayer, setVariant, step2Problems, toSetup } from './new-game-draft';
 
@@ -31,6 +33,9 @@ export class NewGamePage {
   private readonly store = inject(NewGameDraftStore);
   protected readonly step = this.store.step;
   protected readonly draft = this.store.draft;
+  protected readonly tone = this.store.tone;
+  protected readonly tones = TONES;
+  private readonly tonePlayer = inject(TonePlayer);
   /** Schlüssel des Spielers, für den gerade das Volk gewählt wird. */
   protected readonly picking = signal<number | null>(null);
   protected readonly startError = signal<string | null>(null);
@@ -84,6 +89,18 @@ export class NewGamePage {
     if (!inject(ActivatedRoute).snapshot.queryParamMap.has('fortsetzen')) this.store.reset();
   }
 
+  protected toneLabel(id: ToneId): string {
+    return this.t(`tone.${id}` as MessageKey);
+  }
+
+  protected selectTone(value: string): void {
+    if (isTone(value)) this.tone.set(value);
+  }
+
+  protected previewTone(): void {
+    this.tonePlayer.play(this.tone());
+  }
+
   protected openPicker(key: number, opener: HTMLElement): void {
     this.opener = opener;
     this.picking.set(key);
@@ -120,7 +137,7 @@ export class NewGamePage {
   }
 
   protected start(): void {
-    const result = this.session.start(toSetup(this.draft()), this.config(), Date.now());
+    const result = this.session.start(toSetup(this.draft()), this.config(), Date.now(), this.tone());
     if (!result.ok) {
       this.startError.set(this.t('newGame.startError'));
       return;

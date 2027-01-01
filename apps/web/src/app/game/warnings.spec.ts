@@ -33,14 +33,14 @@ describe('Warnings: Töne (M8)', () => {
     session = startGame(); // Wahl von Anna ab 0 (5:00)
   });
 
-  it('Strategie-Wahl: Ton bei 0:30 und bei Ablauf, je einmal; mit dem gewählten Ton (W2)', () => {
-    TestBed.inject(SoundPrefs).setTone('comm');
+  it('Strategie-Wahl: Ton bei 0:30 und bei Ablauf, je einmal; mit dem Ton des Spiels (W2, T3)', () => {
+    session.setTone('drum');
     TestBed.inject(Warnings);
     run(269_750);
     expect(play).not.toHaveBeenCalled();
     run(270_000);
     expect(play).toHaveBeenCalledTimes(1);
-    expect(play).toHaveBeenLastCalledWith('comm');
+    expect(play).toHaveBeenLastCalledWith('drum');
     run(300_000);
     expect(play).toHaveBeenCalledTimes(1);
     run(300_250);

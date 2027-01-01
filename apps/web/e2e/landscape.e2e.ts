@@ -6,6 +6,7 @@ import { choose, createGame, expectNoA11yViolations, fillPlayer, playThroughActi
  * U1: Der Inhalt der Hauptspalte reicht bis an den unteren Rand (abzüglich Rand von 2 rem + Toleranz).
  */
 async function expectLandscapeUsed(page: Page, logo: string | null) {
+  if (logo) await expect(page.locator(logo)).toBeVisible();
   const m = await page.evaluate((logoSel) => {
     const main = document.querySelector('main.main')!;
     const bottoms = [...main.querySelectorAll('*')]
@@ -23,6 +24,7 @@ async function expectLandscapeUsed(page: Page, logo: string | null) {
       .filter((e) => e.getClientRects().length > 0 && !e.closest('[role="dialog"]') && e.getBoundingClientRect().right > mainRight + 1)
       .map((e) => e.getAttribute('data-testid') ?? e.className);
     return {
+      rem,
       overflow,
       scroll: document.documentElement.scrollHeight - window.innerHeight,
       gap: window.innerHeight - Math.max(...bottoms),
@@ -33,21 +35,44 @@ async function expectLandscapeUsed(page: Page, logo: string | null) {
   }, logo);
   expect(m.scroll, 'kein Scrollen').toBeLessThanOrEqual(0);
   expect(m.gap, 'kein leerer Streifen unten (U1)').toBeLessThanOrEqual(56);
-  if (m.clock !== null) expect(m.clock, 'Uhr ≥ 16 rem (U3)').toBeGreaterThanOrEqual(16);
-  if (m.logo !== null) expect(m.logo, 'Logo ≥ 96 px (U2)').toBeGreaterThanOrEqual(96);
+  if (m.clock !== null) expect(m.clock, 'Uhr ≥ 16 rem (U3)').toBeGreaterThanOrEqual(15.99); // krumme Grundgröße → Rundung
+  // M8-S S3: Logo wächst mit der Grundgröße (96 px bei 18 px).
+  if (m.logo !== null) expect(m.logo, 'Logo ≥ 96 px × Grundgröße/18 (U2, S3)').toBeGreaterThanOrEqual((96 * m.rem) / 18 - 0.5);
   expect(m.clipped, 'nichts abgeschnitten').toEqual([]);
   expect(m.overflow, 'nichts ragt über die Hauptspalte hinaus').toEqual([]);
 }
 
 const logoCount = (page: Page, chip: string) => page.getByTestId(chip).locator('img, .initials').count();
 
-test('5 Spieler: alle Phasen nutzen den Platz, große Logos, Logos in Leisten und „Als Nächstes“ (U1–U6, U8)', async ({ page }) => {
+/** M8-S S2: iPad Pro 11", iPad 10./Air 11", iPad 9., iPad mini, Safari mit Adressleiste – jeweils quer. */
+const SIZES = [
+  { width: 1194, height: 834 },
+  { width: 1180, height: 820 },
+  { width: 1080, height: 810 },
+  { width: 1133, height: 744 },
+  { width: 1180, height: 750 },
+];
+
+for (const size of SIZES) test(`${size.width}×${size.height}: Grundgröße passt sich an, 14–18 px (S1)`, async ({ page }) => {
+  await page.setViewportSize(size);
+  await page.goto('./');
+  const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  if (size.height === 834) expect(rem).toBe(18);
+  expect(rem).toBeGreaterThanOrEqual(14);
+  expect(rem).toBeLessThanOrEqual(18);
+  if (size.height < 834) expect(rem).toBeLessThan(18);
+});
+
+for (const size of SIZES) test(`${size.width}×${size.height}: alle Phasen nutzen den Platz, große Logos, Logos in Leisten und „Als Nächstes“ (U1–U6, U8, S2)`, async ({ page }) => {
+  await page.setViewportSize(size);
   await createGame(page, 5);
+  await expect(page.getByTestId('next-picker')).toBeInViewport({ ratio: 1 });
   await expectLandscapeUsed(page, '[data-testid="picker-logo"] img');
   await expect(page.getByTestId('next-picker').locator('img, .initials')).toHaveCount(1); // U5
 
   for (const card of [5, 8, 1, 4, 2]) await choose(page, card);
   await expectLandscapeUsed(page, '[data-testid="active-logo"] img');
+  await expect(page.getByTestId('next-actor')).toBeInViewport({ ratio: 1 });
   expect(await logoCount(page, 'initiative-chip')).toBe(5); // U4
   await expect(page.getByTestId('next-actor').locator('img, .initials')).toHaveCount(1); // U5
   await expectNoA11yViolations(page);
@@ -86,7 +111,8 @@ const EIGHT: readonly TestPlayer[] = [
   { name: 'Hanne', color: 'Neonorange', search: 'hacan', faction: 'The Emirates of Hacan' },
 ];
 
-test('8 Spieler mit langen Volksnamen: nichts abgeschnitten, kein Scrollen (U8)', async ({ page }) => {
+for (const size of [SIZES[0]!, SIZES[3]!]) test(`${size.width}×${size.height}: 8 Spieler mit langen Volksnamen: nichts abgeschnitten, kein Scrollen (U8, S2)`, async ({ page }) => {
+  await page.setViewportSize(size);
   await withoutAnnouncement(page);
   await page.goto('./neues-spiel');
   await page.getByRole('button', { name: 'Weiter' }).click();

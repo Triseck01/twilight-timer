@@ -8,9 +8,9 @@ import { factionInitials, factionLogo } from './faction-logo';
   imports: [NgOptimizedImage],
   template: `
     @if (logo(); as src) {
-      <img [ngSrc]="src" [width]="size()" [height]="size()" alt="" />
+      <img [ngSrc]="src" [width]="size()" [height]="size()" alt="" [style.width.rem]="rem()" [style.height.rem]="rem()" />
     } @else {
-      <span class="initials" aria-hidden="true" [style.width.px]="size()" [style.height.px]="size()">{{ initials() }}</span>
+      <span class="initials" aria-hidden="true" [style.width.rem]="rem()" [style.height.rem]="rem()">{{ initials() }}</span>
     }
   `,
   styles: `
@@ -35,7 +35,9 @@ import { factionInitials, factionLogo } from './faction-logo';
 })
 export class FactionBadge {
   readonly factionId = input.required<string>();
+  /** Größe in px bei Grundgröße 18 px; skaliert mit der Grundgröße (M8-S S3). */
   readonly size = input(32);
+  protected readonly rem = computed(() => this.size() / 18);
   protected readonly logo = computed(() => factionLogo(this.factionId()));
   protected readonly initials = computed(() => factionInitials(this.factionId()));
 }

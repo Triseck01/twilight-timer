@@ -129,13 +129,15 @@ describe('SettingsPage: Warntöne (M8 W4, W5)', () => {
     await fixture.whenStable();
     expect(prefs.enabled()).toBe(false);
 
-    for (const name of ['Sensor-Ping', 'Komm-Signal', 'Ratsgong', 'Roter Alarm', 'Kristall']) expect(btn(name), name).toBeTruthy();
-    expect(btn('Sensor-Ping').getAttribute('aria-pressed')).toBe('true');
-    btn('Ratsgong').click();
+    expect(el.textContent).toContain('Standardton für neue Spiele');
+    for (const name of ['Brücken-Glocke', 'Holo-Kommunikator', 'Ratsglocke von Mecatol', 'Kriegstrommel der Flotte', 'Riss der Fracture'])
+      expect(btn(name), name).toBeTruthy();
+    expect(btn('Brücken-Glocke').getAttribute('aria-pressed')).toBe('true');
+    btn('Chor der Lazax').click();
     await fixture.whenStable();
-    expect(prefs.tone()).toBe('gong');
-    expect(btn('Ratsgong').getAttribute('aria-pressed')).toBe('true');
+    expect(prefs.tone()).toBe('choir');
+    expect(btn('Chor der Lazax').getAttribute('aria-pressed')).toBe('true');
     btn('Probehören').click();
-    expect(play).toHaveBeenCalledWith('gong');
+    expect(play).toHaveBeenCalledWith('choir');
   });
 });

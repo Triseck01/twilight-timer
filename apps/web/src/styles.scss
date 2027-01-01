@@ -18,7 +18,21 @@ body {
   background: var(--tt-bg);
   color: var(--tt-fg);
   font-family: system-ui, -apple-system, sans-serif;
-  font-size: 18px;
+}
+
+/*
+ * Grundgröße passt sich dem Bildschirm an (M8-S S1): 18 px auf dem iPad Pro 11" quer (1194 × 834),
+ * kleiner auf niedrigeren oder schmaleren Bildschirmen, nie unter 14 px. Alles ist in rem gesetzt und skaliert mit.
+ * Doppeltippen zoomt nicht (M8-T Z1); Zwei-Finger-Zoom bleibt möglich (Barrierefreiheit).
+ */
+html {
+  /* Höhe: je Pixel unter 834 rund 0,028 px weniger (744 px hoch → ~15,5 px); Breite: anteilig zu 1194 px. */
+  font-size: clamp(14px, min(calc(18px - (834px - 100dvh) * 0.028), calc(100vw * 18 / 1194)), 18px);
+  touch-action: manipulation;
+}
+
+body {
+  font-size: 1rem;
 }
 
 .page {

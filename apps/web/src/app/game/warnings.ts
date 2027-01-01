@@ -38,7 +38,7 @@ export class Warnings {
       this.last = { game, nowMs, passed };
       const continuous = game !== null && game === prev.game && nowMs - prev.nowMs <= MAX_GAP_MS;
       if (continuous && passed > prev.passed && untracked(() => this.prefs.enabled())) {
-        this.player.play(untracked(() => this.prefs.tone()));
+        this.player.play(untracked(() => this.session.tone()));
       }
     });
   }

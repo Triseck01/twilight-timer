@@ -3,19 +3,24 @@ import { STORAGE } from './storage';
 
 export const SOUND_KEY = 'twilight-timer.sound.v1';
 
-/** Wählbare Warntöne (M8 W4); Namen im Wörterbuch unter `tone.<id>`. */
-export const TONES = ['ping', 'comm', 'gong', 'alarm', 'crystal'] as const;
+/** Wählbare Warntöne (M8-T T1, Auswahl des Nutzers aus der Probe-Seite); Namen im Wörterbuch unter `tone.<id>`. */
+export const TONES = [
+  'bridge', 'holo', 'council', 'throne', 'archive', 'wormhole', 'naalu', 'hacan',
+  'drum', 'brass', 'choir', 'alert', 'reactor', 'jump', 'transponder', 'relic', 'nekro', 'fracture',
+] as const;
 export type ToneId = (typeof TONES)[number];
+export const DEFAULT_TONE: ToneId = 'bridge';
+export const isTone = (x: unknown): x is ToneId => TONES.includes(x as ToneId);
 
 interface Prefs {
   readonly enabled: boolean;
   readonly tone: ToneId;
 }
-const DEFAULT: Prefs = { enabled: true, tone: 'ping' };
+const DEFAULT: Prefs = { enabled: true, tone: DEFAULT_TONE };
 
 /**
- * Warntöne an/aus und Ton-Auswahl (M8 W4, W5). Geräte-Einstellung, nicht Teil der Spielkonfiguration:
- * wirkt sofort, auch im laufenden Spiel.
+ * Warntöne an/aus (Gerät, wirkt sofort auch im laufenden Spiel) und Standardton für neue Spiele
+ * (= zuletzt genutzter Ton; der Ton eines Spiels liegt bei `GameSession`, M8-T T3).
  */
 @Service()
 export class SoundPrefs {
@@ -50,8 +55,8 @@ export class SoundPrefs {
       const raw: unknown = JSON.parse(this.storage?.getItem(SOUND_KEY) ?? 'null');
       if (typeof raw !== 'object' || raw === null) return DEFAULT;
       const { enabled, tone } = raw as Record<string, unknown>;
-      if (typeof enabled !== 'boolean' || !TONES.includes(tone as ToneId)) return DEFAULT;
-      return { enabled, tone: tone as ToneId };
+      // Töne aus M8 (ping, comm …) gibt es nicht mehr → Standardton; an/aus bleibt erhalten (T5).
+      return { enabled: typeof enabled === 'boolean' ? enabled : DEFAULT.enabled, tone: isTone(tone) ? tone : DEFAULT_TONE };
     } catch {
       return DEFAULT;
     }

@@ -6,6 +6,7 @@ import { STORAGE } from '../core/storage';
 import { GameSession } from '../game/game-session';
 import { gameProviders } from '../game/game-test-helpers';
 import { SettingsPage } from '../settings/settings-page';
+import { TonePlayer } from '../core/tone-player';
 import { NewGamePage } from './new-game-page';
 
 /** M8-B B1–B4: Startbank je Spieler im Reiter „Zeiten ändern“ aus „Neues Spiel“ Schritt 3. */
@@ -58,8 +59,11 @@ describe('Individuelle Startbank (M8-B)', () => {
     await click(button('Individuell je Spieler'), 'Knopf „Individuell je Spieler“');
   }
 
+  let play: ReturnType<typeof vi.fn>;
+
   beforeEach(async () => {
     localStorage.clear();
+    play = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -70,6 +74,7 @@ describe('Individuelle Startbank (M8-B)', () => {
         ]),
         { provide: STORAGE, useValue: null },
         ...gameProviders(),
+        { provide: TonePlayer, useValue: { play } },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -126,5 +131,25 @@ describe('Individuelle Startbank (M8-B)', () => {
     await stable();
     expect(button('Individually per player')).toBeTruthy();
     expect(button('All to default')).toBeTruthy();
+  });
+
+  it('Schritt 3: Warnton wählen mit Probehören; bleibt über den Abstecher in die Einstellungen; Spiel startet damit (M8-T T2, T3)', async () => {
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
+    await openIndividual();
+    await click(link('← Zurück zu Neues Spiel'), 'Rückweg');
+    const select = el().querySelector<HTMLSelectElement>('select#tone')!;
+    expect(select, 'Auswahl fehlt').toBeTruthy();
+    expect(select.value).toBe('bridge');
+    expect(select.options).toHaveLength(18);
+    select.value = 'choir';
+    select.dispatchEvent(new Event('change'));
+    await stable();
+    await click(button('Probehören'), 'Probehören');
+    expect(play).toHaveBeenCalledWith('choir');
+    await click(link('Zeiten ändern'), 'Zeiten ändern');
+    await click(link('← Zurück zu Neues Spiel'), 'Rückweg');
+    expect(el().querySelector<HTMLSelectElement>('select#tone')!.value).toBe('choir');
+    await click(button('Spiel starten'), 'Spiel starten');
+    expect(TestBed.inject(GameSession).tone()).toBe('choir');
   });
 });

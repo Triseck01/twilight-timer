@@ -71,13 +71,43 @@ test('Individuelle Startbank aus „Zeiten ändern“; Spiel startet damit (B1�
   await expect(page.getByTestId('picker').getByTestId('bank')).toHaveText('Bank 35:30');
 });
 
-test('Einstellungen: Warntöne-Bereich barrierefrei, Ton wählbar (W4)', async ({ page }) => {
+test('Einstellungen: Warntöne-Bereich barrierefrei, Standardton wählbar (W4, T5)', async ({ page }) => {
   await page.goto('./einstellungen');
   await expect(page.getByRole('checkbox', { name: 'Warntöne an' })).toBeChecked();
-  await page.getByRole('button', { name: 'Ratsgong' }).click();
-  await expect(page.getByRole('button', { name: 'Ratsgong' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Chor der Lazax' }).click();
+  await expect(page.getByRole('button', { name: 'Chor der Lazax' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Probehören' }).click();
   await expectNoA11yViolations(page);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Ratsgong' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Chor der Lazax' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Warnton je Spiel: beim Anlegen wählen, im Spiel über „Eingriffe“ ändern, bleibt nach dem Neuladen (T2–T4)', async ({ page }) => {
+  await countTones(page);
+  await withoutAnnouncement(page);
+  await page.goto('./neues-spiel');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  for (let i = 0; i < 3; i++) await fillPlayer(page, i, PLAYERS[i]!);
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  const select = page.getByRole('combobox', { name: 'Warnton' });
+  await expect(select).toHaveValue('bridge');
+  await select.selectOption({ label: 'Kriegstrommel der Flotte' });
+  await page.getByRole('button', { name: 'Probehören' }).click();
+  await expect.poll(() => tones(page)).toBeGreaterThan(0);
+  await expectNoA11yViolations(page);
+  await page.getByRole('button', { name: 'Spiel starten' }).click();
+
+  await page.getByRole('button', { name: 'Eingriffe' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Warnton', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Kriegstrommel der Flotte' })).toHaveAttribute('aria-pressed', 'true');
+  await expectNoA11yViolations(page);
+  await dialog.getByRole('button', { name: 'Nekro-Signal' }).click();
+  await expect(dialog.getByRole('button', { name: 'Nekro-Signal' })).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Schließen' }).click();
+
+  await page.reload(); // unter 5 min: Spiel läuft ohne Pause weiter (M7 P2)
+  await page.getByRole('button', { name: 'Eingriffe' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Warnton', exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Nekro-Signal' })).toHaveAttribute('aria-pressed', 'true');
 });

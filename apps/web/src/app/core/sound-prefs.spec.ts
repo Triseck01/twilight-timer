@@ -1,38 +1,48 @@
 import { TestBed } from '@angular/core/testing';
 import { memoryStorage } from './memory-storage';
-import { SOUND_KEY, SoundPrefs, TONES } from './sound-prefs';
+import { DEFAULT_TONE, SOUND_KEY, SoundPrefs, TONES } from './sound-prefs';
 import { STORAGE } from './storage';
 
-/** M8 W4, W5: Warntöne an/aus und Ton-Auswahl, als Geräte-Einstellung gespeichert. */
-describe('SoundPrefs (M8 W4, W5)', () => {
+/** M8 W5 / M8-T T1, T5: Warntöne an/aus (Gerät) und Standardton für neue Spiele. */
+describe('SoundPrefs (M8, M8-T)', () => {
   function create(storage = memoryStorage()) {
     TestBed.configureTestingModule({ providers: [{ provide: STORAGE, useValue: storage }] });
     return TestBed.inject(SoundPrefs);
   }
 
-  it('Standard: an, Sensor-Ping; fünf Töne', () => {
+  it('18 Töne, Standard Brücken-Glocke, Warntöne an (T1)', () => {
     const p = create();
-    expect(p.enabled()).toBe(true);
-    expect(p.tone()).toBe('ping');
-    expect(TONES).toEqual(['ping', 'comm', 'gong', 'alarm', 'crystal']);
+    expect(TONES).toEqual([
+      'bridge', 'holo', 'council', 'throne', 'archive', 'wormhole', 'naalu', 'hacan',
+      'drum', 'brass', 'choir', 'alert', 'reactor', 'jump', 'transponder', 'relic', 'nekro', 'fracture',
+    ]);
+    expect(DEFAULT_TONE).toBe('bridge');
+    expect([p.enabled(), p.tone()]).toEqual([true, 'bridge']);
   });
 
-  it('Umschalten und Ton wählen bleiben nach dem Neuladen erhalten', () => {
+  it('Umschalten und Standardton bleiben nach dem Neuladen erhalten', () => {
     const storage = memoryStorage();
     const p = create(storage);
     p.toggle();
-    p.setTone('gong');
-    expect(JSON.parse(storage.getItem(SOUND_KEY)!)).toEqual({ enabled: false, tone: 'gong' });
+    p.setTone('drum');
+    expect(JSON.parse(storage.getItem(SOUND_KEY)!)).toEqual({ enabled: false, tone: 'drum' });
     TestBed.resetTestingModule();
     const again = create(storage);
-    expect([again.enabled(), again.tone()]).toEqual([false, 'gong']);
+    expect([again.enabled(), again.tone()]).toEqual([false, 'drum']);
   });
 
-  it('beschädigte oder unbekannte Daten → Standard', () => {
+  it('alter Ton aus M8 (z. B. „ping“) → Brücken-Glocke, an/aus bleibt erhalten (T5)', () => {
     const storage = memoryStorage();
-    storage.setItem(SOUND_KEY, '{"enabled":"ja","tone":"tröte"}');
+    storage.setItem(SOUND_KEY, '{"enabled":false,"tone":"ping"}');
     const p = create(storage);
-    expect([p.enabled(), p.tone()]).toEqual([true, 'ping']);
+    expect([p.enabled(), p.tone()]).toEqual([false, 'bridge']);
+  });
+
+  it('beschädigte Daten → Standard', () => {
+    const storage = memoryStorage();
+    storage.setItem(SOUND_KEY, '{"enabled":"ja"');
+    const p = create(storage);
+    expect([p.enabled(), p.tone()]).toEqual([true, 'bridge']);
   });
 
   it('ohne Speicher: funktioniert für die Sitzung', () => {
